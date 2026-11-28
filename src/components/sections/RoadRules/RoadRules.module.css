@@ -14,76 +14,106 @@
 }
 @keyframes dash { to { transform: translateX(-64px); } }
 
-/* One card: a road "roof" with drifting signs, then habits | full-guide link */
-.panel {
-  overflow: hidden; max-width: 68rem; margin-inline: auto;
-  border-radius: 1.5rem; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-md);
-}
-
-.marquee {
-  position: relative; display: block; overflow: hidden; padding: 0.9rem 0;
-  background: #3a404d; border-bottom: 4px solid #e9ecef;
-}
-.marquee::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px;
-  background: repeating-linear-gradient(90deg, #ffd43b 0 28px, transparent 28px 50px); opacity: 0.55;
-}
-.marqueeTrack { position: relative; display: flex; gap: 1.1rem; width: max-content; animation: marquee 40s linear infinite; }
-.marqueeSign { flex: none; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.35)); }
-@keyframes marquee { to { transform: translateX(-50%); } }
-
-.body { display: grid; }
-@media (min-width: 900px) { .body { grid-template-columns: 1fr 1fr; } }
-.habits, .promo { padding: clamp(1.2rem, 1rem + 2vw, 2rem); }
-.habits h3, .promo h3 { font-size: var(--step-1); font-weight: 800; color: var(--heading); margin-bottom: 1rem; }
-.promo { border-top: 1px solid var(--border); display: grid; align-content: start; gap: 1.1rem; }
-.promo h3 { margin-bottom: 0; }
-@media (min-width: 900px) { .promo { border-top: 0; border-left: 1px solid var(--border); } }
-
-/* Habits: 2-up tiles on phones, a light list on wide screens */
-.habits ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
-.habits li {
-  display: flex; flex-direction: column; align-items: center; gap: 0.7rem; text-align: center;
-  padding: 1rem 0.6rem 0.9rem; border-radius: 1rem; background: var(--bg);
-  font-weight: 600; font-size: 0.92rem; line-height: 1.4; color: var(--heading);
-}
-.habits li:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; justify-content: center; }
+/* Two cards: habits along a road | the way into the full guide */
+/* Phones: habits card, then the signs scene sitting on top of the guide card.
+   Wide screens: one card — the scene as its roof, habits | guide below. */
+.panel { display: grid; grid-template-areas: "habits" "scene" "guide"; max-width: 64rem; margin-inline: auto; }
+.guideSigns { grid-area: scene; border-radius: 1.4rem 1.4rem 0 0; height: 112px; }
+.habits { grid-area: habits; margin-bottom: 1rem; }
+.guide { grid-area: guide; border-radius: 0 0 1.4rem 1.4rem; border-top: 0; }
+.habits, .guide { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+.habits { border-radius: 1.4rem; padding: clamp(1.2rem, 1rem + 1.5vw, 1.75rem); }
 @media (min-width: 900px) {
-  .habits ul { grid-template-columns: 1fr; gap: 0.15rem; }
-  .habits li, .habits li:last-child:nth-child(odd) {
-    flex-direction: row; justify-content: flex-start; text-align: left; gap: 1rem;
-    padding: 0.55rem 0.5rem; background: none; font-size: var(--step-0);
+  .panel {
+    grid-template-areas: "scene scene" "habits guide"; grid-template-columns: 1fr 1fr;
+    overflow: hidden; border-radius: 1.5rem; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-md);
   }
+  .guideSigns, .habits, .guide { border-radius: 0; border: 0; box-shadow: none; margin: 0; background: transparent; }
+  .guide { border-left: 1px solid var(--border); }
+  .guide:hover { transform: none; box-shadow: none; }
 }
+.habits h3 { font-size: var(--step-1); font-weight: 800; color: var(--heading); margin-bottom: 1rem; }
+
+/* A short vertical road; each habit is a sign standing on it */
+.road { position: relative; display: grid; gap: 0.35rem; }
+.road::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 50px; border-radius: 25px;
+  background: #3a404d;
+}
+.road::after {
+  content: ""; position: absolute; left: 24px; top: 14px; bottom: 14px; width: 2px;
+  background: repeating-linear-gradient(180deg, #ffd43b 0 9px, transparent 9px 18px); opacity: 0.7;
+}
+.road li { position: relative; z-index: 1; display: flex; align-items: center; gap: 1rem; min-height: 54px; }
+.stop { flex: none; display: grid; place-items: center; width: 50px; }
 .diamond {
-  flex: none; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; margin: 0.25rem;
-  border-radius: 0.45rem; transform: rotate(45deg);
+  display: grid; place-items: center; width: 1.85rem; height: 1.85rem;
+  border-radius: 0.35rem; transform: rotate(45deg);
   background: var(--amber-400); color: var(--navy-900);
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--navy-900);
+  box-shadow: 0 0 0 2px #3a404d, 0 0 0 3.5px var(--amber-400), 0 4px 10px rgb(0 0 0 / 0.35);
   transition: transform 0.3s var(--ease);
 }
-:global([data-theme="dark"]) .diamond { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--amber-400); }
-@media (min-width: 900px) { :global([data-theme="dark"]) .diamond { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--amber-400); } }
-.diamond > * { transform: rotate(-45deg); width: 1.05rem; height: 1.05rem; }
-@media (hover: hover) { .habits li:hover .diamond { transform: rotate(45deg) scale(1.1); } }
+.diamond > * { transform: rotate(-45deg); width: 0.95rem; height: 0.95rem; }
+.habitText { font-weight: 600; color: var(--heading); line-height: 1.45; }
+@media (hover: hover) { .road li:hover .diamond { transform: rotate(45deg) scale(1.12); } }
 
-.points { display: grid; gap: 0.75rem; }
-.points li { display: flex; align-items: flex-start; gap: 0.75rem; color: var(--text); line-height: 1.55; }
-.points li > span {
-  flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 0.65rem;
-  background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-ink);
+/* Guide card (the link) */
+.guide {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr auto; align-items: center;
+  color: inherit; text-decoration: none;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s, border-color 0.3s;
 }
-.points svg { width: 1.1rem; height: 1.1rem; }
-.promoCta {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; justify-self: start;
-  min-height: 3.1rem; margin-top: 0.25rem; padding: 0.6rem 1.5rem; border-radius: 999px; text-decoration: none;
-  background: linear-gradient(135deg, var(--amber-400), var(--amber-500)); color: var(--on-accent);
-  font-weight: 700; box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
-  transition: transform 0.2s;
+@media (hover: hover) {
+  .guide:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  .guide:hover .guideArrow { background: var(--amber-400); border-color: var(--amber-400); color: var(--navy-900); transform: translateX(3px); }
 }
-.promoCta:active { transform: scale(0.97); }
-@media (max-width: 559px) { .promoCta { justify-self: stretch; } }
-.promoCta svg { width: 1.1rem; height: 1.1rem; transition: transform 0.2s; }
-@media (hover: hover) { .promoCta:hover svg { transform: translateX(4px); } }
+.guide:active .guideArrow { background: var(--amber-400); border-color: var(--amber-400); color: var(--navy-900); }
+.guide:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
-@media (prefers-reduced-motion: reduce) { .marqueeTrack, .roadStrip span { animation: none; } }
+.guideSigns {
+  position: relative; display: block; overflow: hidden; height: 124px;
+  background: linear-gradient(180deg, #1a2436 0%, #26324a 62%);
+}
+/* pavement the near signs stand on, then the road */
+.guideSigns::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 34px; height: 9px;
+  background: #4b5567; border-top: 2px solid #8a94a6;
+}
+.lane {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background: #3a404d;
+  border-top: 2px solid #e9ecef;
+  background-image: linear-gradient(90deg, #ffd43b 0 22px, transparent 22px 44px);
+  background-size: 44px 3px; background-repeat: repeat-x; background-position: 0 55%;
+  animation: laneMove 0.95s linear infinite;
+}
+@keyframes laneMove { to { background-position: -44px 55%; } }
+
+.track { position: absolute; left: 0; display: flex; width: max-content; }
+.near { bottom: 43px; gap: 3rem; animation: drive 32s linear infinite; }
+@keyframes drive { to { transform: translateX(-50%); } }
+
+/* each sign stands on a post and sways a little in the wind */
+.post { position: relative; display: grid; justify-items: center; transform-origin: 50% 100%; }
+.post::after { content: ""; width: 3px; background: linear-gradient(90deg, #64748b, #a3adbd, #64748b); }
+.near .post::after { height: 26px; }
+.near .post { animation: sway 2.6s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.5s); }
+.post svg { display: block; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.4)); }
+@keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+
+.guideBody { display: grid; gap: 0.45rem; padding: 1.2rem 0 1.35rem clamp(1.2rem, 1rem + 1.5vw, 1.75rem); }
+.guideKicker { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em; color: var(--accent-ink); }
+.guideTitle { font-size: var(--step-1); font-weight: 800; color: var(--heading); line-height: 1.3; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.35rem; }
+.chips li {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.7rem; border-radius: 999px;
+  font-size: 0.8rem; font-weight: 600; color: var(--text); background: var(--bg); border: 1px solid var(--border);
+}
+.chips svg { width: 0.9rem; height: 0.9rem; color: var(--accent-ink); }
+.guideArrow {
+  align-self: center; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0 clamp(1rem, 0.8rem + 1.2vw, 1.5rem);
+  border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--accent) 60%, var(--border)); color: var(--accent-ink);
+  transition: background-color 0.25s, border-color 0.25s, color 0.25s, transform 0.25s;
+}
+.guideArrow svg { width: 1.15rem; height: 1.15rem; }
+
+@media (prefers-reduced-motion: reduce) { .track, .post, .lane, .roadStrip span { animation: none; } }
