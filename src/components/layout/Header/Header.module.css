@@ -36,6 +36,20 @@
 .iconBtn:hover { border-color: var(--accent); }
 .iconBtn svg { width: 1.25rem; height: 1.25rem; }
 
+.admin { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); color: var(--accent-ink, var(--heading)); background: color-mix(in srgb, var(--accent) 16%, var(--surface-glass)); }
+.adminWrap { position: relative; display: inline-flex; }
+.adminTip {
+  position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-30%); z-index: 90;
+  width: min(280px, calc(100vw - 32px)); display: grid; gap: 0.35rem; padding: 0.85rem 0.95rem;
+  border-radius: 14px; background: var(--surface); color: var(--text); border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.28); font-size: 0.85rem; line-height: 1.55; animation: adminTipIn 0.3s ease-out;
+}
+.adminTip::before { content: ""; position: absolute; top: -7px; left: 30%; width: 12px; height: 12px; background: inherit; border-left: inherit; border-top: inherit; transform: rotate(45deg); }
+.adminTip b { color: var(--heading); font-size: 0.92rem; }
+.adminTip button { justify-self: end; margin-top: 0.2rem; padding: 0.4rem 1rem; border-radius: 999px; border: 0; background: var(--accent); color: #1a1205; font: inherit; font-weight: 700; cursor: pointer; }
+@keyframes adminTipIn { from { opacity: 0; transform: translateX(-30%) translateY(-6px); } }
+.admin span { font-weight: 700; font-size: 0.85rem; white-space: nowrap; }
+.admin svg { flex: none; }
 .lang span { font-weight: 700; font-size: 0.85rem; font-family: var(--font-jakarta), var(--font-hind), sans-serif; }
 .lang svg { display: none; }
 @media (min-width: 480px) { .lang svg { display: block; } }
@@ -131,4 +145,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .drawer, .row, .backdrop { transition: none; }
+}
+
+/* Admin signed in on a small phone: make room for the "অ্যাডমিন" button (only the admin ever sees this) */
+@media (max-width: 440px) {
+  .inner:has(.adminWrap) .brand > span > span:nth-child(2) { display: none; }
+}
+@media (max-width: 360px) {
+  .inner:has(.adminWrap) .actions { gap: 0.25rem; }
+  .inner:has(.adminWrap) .iconBtn { min-width: 42px; height: 42px; padding-inline: 0.45rem; }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Languages, Menu, Moon, Phone, Sun, X } from "lucide-react";
+import { Languages, LayoutDashboard, Menu, Moon, Phone, Sun, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/Icon";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -235,5 +235,42 @@ export function MobileMenu({ items, menuLabel, className, lang }: MenuProps) {
           document.body,
         )}
     </>
+  );
+}
+
+/**
+ * "Admin" shortcut, shown only on the device where the admin is signed in.
+ * Reads a localStorage mark (set by the panel) plus a readable flag cookie that expires/clears
+ * with the session — no server request, so it costs nothing on the free plan.
+ */
+export function AdminSwitch({ label, className }: { label: string; className: string }) {
+  const [on, setOn] = useState(false);
+  const [tip, setTip] = useState(false);
+  useEffect(() => {
+    try {
+      const flag = document.cookie.split("; ").includes("tahyas_is_admin=1");
+      if (!flag) localStorage.removeItem("tahyas-admin");
+      const yes = flag && localStorage.getItem("tahyas-admin") === "1";
+      setOn(yes);
+      setTip(yes && localStorage.getItem("tahyas-admin-tip") !== "1");
+    } catch {}
+  }, []);
+  if (!on) return null;
+  const hide = () => { setTip(false); try { localStorage.setItem("tahyas-admin-tip", "1"); } catch {} };
+  return (
+    <span className={styles.adminWrap}>
+      <a href="/admin" className={`${className} ${styles.admin}`} aria-label={label}
+        title="অ্যাডমিন প্যানেলে যান — এই বোতাম শুধু আপনি দেখছেন">
+        <LayoutDashboard aria-hidden="true" />
+        <span>{label}</span>
+      </a>
+      {tip && (
+        <span className={styles.adminTip} role="note">
+          <b>এই বোতামটি শুধু আপনি দেখছেন</b>
+          আপনি অ্যাডমিন হিসেবে লগইন আছেন, তাই এখান থেকে এক চাপে অ্যাডমিন প্যানেলে যেতে পারবেন। সাধারণ ভিজিটর বা ছাত্ররা এটি কখনো দেখবে না।
+          <button type="button" onClick={hide}>বুঝেছি</button>
+        </span>
+      )}
+    </span>
   );
 }

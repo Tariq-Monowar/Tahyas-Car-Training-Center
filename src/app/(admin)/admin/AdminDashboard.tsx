@@ -5,13 +5,13 @@ import {
   LogOut, Sun, Moon, RefreshCw, Search, Download, X, Phone, Mail, MessageCircle, Copy,
   Trash2, CircleCheck, CircleX, Clock, Users, CalendarDays, ChevronDown,
   ExternalLink, StickyNote, SlidersHorizontal, RotateCcw, Inbox, Check, Eye, UserPlus, Award, GraduationCap,
-  Wallet, CircleAlert, BadgePercent,
+  Wallet, CircleAlert, BadgePercent, Globe, Info, ArrowLeft, FileCheck2,
 } from "lucide-react";
 import styles from "./admin.module.css";
 import AddStudentModal from "./AddStudentModal";
 import CertificateModal from "./CertificateModal";
 import CustomCertificateModal from "./CustomCertificateModal";
-import { useBottomSheet } from "./useBottomSheet";
+import { useSidePage } from "./useSidePage";
 import StatusMenu from "./StatusMenu";
 import { PaymentPanel } from "./PaymentPanel";
 import {
@@ -25,6 +25,7 @@ type SortKey = "newest" | "oldest";
 type Training = "all" | "ongoing" | "upcoming" | "ended" | "unset" | "certified";
 type Pay = "all" | "due" | "paid" | "nofee";
 type Theme = "light" | "dark";
+type DTab = "pay" | "train" | "cert" | "info";
 
 const THEME_KEY = "tahyas-admin-theme";
 const PAGE_SIZE = 20;
@@ -106,6 +107,10 @@ export default function AdminDashboard() {
 
   // drawer / dialogs
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [dTab, setDTab] = useState<DTab>("pay");
+
+  // Marks this device as the admin's, so the public site shows an "Admin" shortcut
+  useEffect(() => { try { localStorage.setItem("tahyas-admin", "1"); } catch {} }, []);
   const [noteDraft, setNoteDraft] = useState("");
   const [savingNote, setSavingNote] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<string[] | null>(null);
@@ -251,7 +256,7 @@ export default function AdminDashboard() {
         else if (certFor) setCertFor(null);
         else if (showCustomCert) setShowCustomCert(false);
         else if (showAdd) setShowAdd(false);
-        else if (activeId) setActiveId(null);
+        else if (activeId) page.close();
       }
     }
     window.addEventListener("keydown", onKey);
@@ -259,6 +264,7 @@ export default function AdminDashboard() {
   }, [activeId, confirmDelete, certFor, showAdd, showCustomCert]);
 
   async function logout() {
+    try { localStorage.removeItem("tahyas-admin"); } catch {}
     await fetch("/api/admin/logout", { method: "POST" });
     router.replace("/admin/login");
   }
@@ -419,9 +425,10 @@ export default function AdminDashboard() {
   }
   const certTarget = certFor ? items.find((e) => e._id === certFor) ?? null : null;
 
-  // details panel = draggable bottom sheet on phones
+  // details: full-screen page sliding in from the side on phones, side panel on desktop
   const closeDrawer = useCallback(() => setActiveId(null), []);
-  const sheet = useBottomSheet(!!active, closeDrawer);
+  const page = useSidePage(!!active, closeDrawer);
+  const proofUrl = active && typeof window !== "undefined" ? `${location.origin}/enroll/confirm/${active._id}` : "";
 
   /* ── Render ── */
   const statCards: { key: Status | "all"; label: string; value: number; icon: React.ReactNode; tone: string }[] = [
@@ -441,6 +448,9 @@ export default function AdminDashboard() {
           <span className={styles.brandLabel}>Admin Panel</span>
         </div>
         <div className={styles.topbarRight}>
+          <a className={styles.siteBtn} href="/" title="ওয়েবসাইট দেখুন">
+            <Globe size={16} /> <span>সাইট দেখুন</span>
+          </a>
           <button className={styles.iconBtn} onClick={refresh} title="রিফ্রেশ" aria-label="রিফ্রেশ">
             <RefreshCw size={16} className={refreshing ? styles.spin : ""} />
           </button>
@@ -545,6 +555,18 @@ export default function AdminDashboard() {
                 className={`${styles.tab} ${status === s ? styles.tabOn : ""}`} onClick={() => setStatus(s)}>
                 {s === "all" ? "সব" : STATUS_LABEL[s]}
                 <span className={styles.tabCount}>{bn(s === "all" ? counts.total : counts[s])}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* payment quick filter — always visible */}
+          <div className={styles.payFilter} role="group" aria-label="পেমেন্ট ফিল্টার">
+            <Wallet size={15} className={styles.payFilterIcon} />
+            {([["all", "সব পেমেন্ট"], ["due", "বাকি আছে"], ["paid", "পরিশোধিত"], ["nofee", "চুক্তি হয়নি"]] as const).map(([k, label]) => (
+              <button key={k} type="button" data-k={k} aria-pressed={pay === k}
+                className={`${styles.pf} ${pay === k ? styles.pfOn : ""}`} onClick={() => setPay(k)}>
+                {label}
+                {k === "due" && finance.dueCount > 0 && <b>{bn(finance.dueCount)}</b>}
               </button>
             ))}
           </div>
@@ -732,13 +754,11 @@ export default function AdminDashboard() {
 
       {/* ── Detail drawer ── */}
       {active && (
-        <div className={styles.overlay} onClick={sheet.close}>
-          <aside className={styles.drawer} style={sheet.sheetStyle} onClick={(e) => e.stopPropagation()} role="dialog" aria-label="আবেদনের বিস্তারিত">
-            {sheet.mobile && (
-              <div className={styles.sheetGrab} {...sheet.handleProps} onClick={sheet.toggle}
-                role="button" aria-label="টেনে উপরে তুলুন বা নিচে নামান"><span /></div>
-            )}
-            <div className={styles.drawerHead} {...sheet.handleProps}>
+        <div className={`${styles.overlay} ${page.leaving ? styles.overlayOut : ""}`} onClick={page.close}>
+          <aside className={`${styles.drawer} ${page.leaving ? styles.drawerOut : ""}`} style={page.style} {...page.touch}
+            onClick={(e) => e.stopPropagation()} role="dialog" aria-label="আবেদনের বিস্তারিত">
+            <div className={styles.drawerHead}>
+              <button className={styles.backBtn} onClick={page.close} aria-label="ফিরে যান"><ArrowLeft size={22} /></button>
               <div className={styles.person}>
                 <span className={`${styles.avatar} ${styles.avatarLg}`} data-status={active.status}>{initials(active.name)}</span>
                 <div className={styles.personText}>
@@ -746,7 +766,7 @@ export default function AdminDashboard() {
                   <span className={`${styles.badge} ${styles[active.status]}`}>{STATUS_LABEL[active.status]}</span>
                 </div>
               </div>
-              <button className={styles.iconBtn} onClick={sheet.close} aria-label="বন্ধ করুন"><X size={18} /></button>
+              <button className={`${styles.iconBtn} ${styles.drawerX}`} onClick={page.close} aria-label="বন্ধ করুন"><X size={18} /></button>
             </div>
 
             <div className={styles.drawerBody}>
@@ -767,11 +787,24 @@ export default function AdminDashboard() {
                 ))}
               </div>
 
-              <h3 className={styles.dSection}><Wallet size={14} /> পেমেন্ট</h3>
-              <PaymentPanel e={active} onSaved={(s) => onPaymentSaved(active._id, s)} toast={toast} />
+              {/* One thing at a time — short and thumb-friendly on phones */}
+              <div className={styles.dTabs} role="tablist">
+                {([
+                  ["pay", <Wallet key="i" size={16} />, "পেমেন্ট", money(active).state === "due" ? "dot" : ""],
+                  ["train", <GraduationCap key="i" size={16} />, "ট্রেনিং", ""],
+                  ["cert", <Award key="i" size={16} />, "সার্টিফিকেট", active.certificate ? "ok" : ""],
+                  ["info", <Info key="i" size={16} />, "তথ্য", active.adminNote || active.message ? "dot" : ""],
+                ] as const).map(([k, icon, label, mark]) => (
+                  <button key={k} type="button" role="tab" aria-selected={dTab === k}
+                    className={`${styles.dTab} ${dTab === k ? styles.dTabOn : ""}`} onClick={() => setDTab(k)}>
+                    {icon}<span>{label}</span>{mark && <i data-mark={mark} />}
+                  </button>
+                ))}
+              </div>
 
-              <h3 className={styles.dSection}><GraduationCap size={14} /> ট্রেনিং সময়কাল</h3>
-              <div className={styles.trainBox}>
+              {dTab === "pay" && <PaymentPanel e={active} onSaved={(s) => onPaymentSaved(active._id, s)} toast={toast} />}
+
+              {dTab === "train" && <div className={styles.trainBox}>
                 <TrainingCell e={active} wide />
                 <div className={styles.trainInputs}>
                   <label className={styles.fField}>
@@ -799,10 +832,9 @@ export default function AdminDashboard() {
                     {savingTrain ? "সংরক্ষণ হচ্ছে…" : "তারিখ সংরক্ষণ"}
                   </button>
                 </div>
-              </div>
+              </div>}
 
-              <h3 className={styles.dSection}><Award size={14} /> সার্টিফিকেট</h3>
-              <div className={styles.certCard}>
+              {dTab === "cert" && <div className={styles.certCard}>
                 {active.certificate ? (
                   <>
                     <div>
@@ -824,9 +856,26 @@ export default function AdminDashboard() {
                     </button>
                   </>
                 )}
+              </div>}
+
+              {dTab === "info" && <>
+              {/* Proof of admission — the page the student also gets by email */}
+              <div className={styles.proof}>
+                <span className={styles.proofIcon}><FileCheck2 size={20} /></span>
+                <div className={styles.proofText}>
+                  <b>ভর্তির প্রমাণপত্র</b>
+                  <a href={proofUrl} target="_blank" rel="noreferrer">{proofUrl.replace(/^https?:\/\//, "")}</a>
+                </div>
+                <div className={styles.proofBtns}>
+                  <a className={styles.ghostBtn} href={proofUrl} target="_blank" rel="noreferrer"><ExternalLink size={15} /> খুলুন</a>
+                  <button className={styles.ghostBtn} onClick={() => copy(proofUrl)}><Copy size={15} /> কপি</button>
+                  <a className={`${styles.ghostBtn} ${styles.proofWa}`} target="_blank" rel="noreferrer"
+                    href={`https://wa.me/${waNumber(active.phone)}?text=${encodeURIComponent(`প্রিয় ${active.name}, আপনার ভর্তির প্রমাণপত্র:\n${proofUrl}`)}`}>
+                    <MessageCircle size={15} /> পাঠান
+                  </a>
+                </div>
               </div>
 
-              <h3 className={styles.dSection}>তথ্য</h3>
               <dl className={styles.info}>
                 <div><dt>ফোন</dt><dd>{active.phone} <button className={styles.copyBtn} onClick={() => copy(active.phone)} aria-label="কপি"><Copy size={13} /></button></dd></div>
                 <div><dt>ইমেইল</dt><dd>{active.email ? <>{active.email} <button className={styles.copyBtn} onClick={() => copy(active.email!)} aria-label="কপি"><Copy size={13} /></button></> : "—"}</dd></div>
@@ -854,10 +903,11 @@ export default function AdminDashboard() {
                   {savingNote ? "সংরক্ষণ হচ্ছে…" : "নোট সংরক্ষণ"}
                 </button>
               </div>
+              </>}
             </div>
 
             <div className={styles.drawerFoot}>
-              <a href={`/enroll/confirm/${active._id}`} target="_blank" rel="noreferrer" className={styles.ghostBtn}><ExternalLink size={14} /> কনফার্মেশন পেজ</a>
+              <a href={`/enroll/confirm/${active._id}`} target="_blank" rel="noreferrer" className={styles.ghostBtn}><FileCheck2 size={14} /> ভর্তির প্রমাণপত্র</a>
               <button className={styles.dangerBtn} onClick={() => setConfirmDelete([active._id])}><Trash2 size={14} /> মুছুন</button>
             </div>
           </aside>

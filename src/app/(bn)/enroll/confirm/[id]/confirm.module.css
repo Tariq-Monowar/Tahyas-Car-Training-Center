@@ -589,3 +589,21 @@
   .courseBox { max-width: 100%; }
   .signatureLine { margin: 0 auto 0.4rem; }
 }
+
+/* ── Print: always exactly one A4 page, whatever the browser/phone settings ──
+   margin: 0 also removes the browser's own header/footer lines (URL, date),
+   which were what pushed the certificate onto a second page. */
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  :global(html), :global(body) {
+    margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important;
+    background: #fff !important; overflow: visible !important;
+  }
+  /* only the certificate — no chat bubble, nav or other floating bits */
+  :global(body > *:not(:has(#certificate))) { display: none !important; }
+  .page { min-height: 0 !important; padding: 12mm 10mm !important; }
+  .cert { width: 190mm; max-width: none; margin: 0 auto; }
+  .frame { max-height: 270mm; overflow: hidden; }
+  .page, .cert, .frame { break-inside: avoid; break-after: avoid; break-before: avoid; }
+}
+.detailVal { overflow-wrap: anywhere; }

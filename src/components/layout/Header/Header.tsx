@@ -2,7 +2,7 @@ import { nav, ui } from "@/content/copy";
 import { homePath, navHref, t, type Lang } from "@/lib/i18n";
 import { Logo } from "@/components/ui/Logo";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
-import { HeaderShell, LangSwitch, MobileMenu, ThemeToggle } from "./HeaderClient";
+import { AdminSwitch, HeaderShell, LangSwitch, MobileMenu, ThemeToggle } from "./HeaderClient";
 import styles from "./Header.module.css";
 
 /** altHref = the same page in the other language (defaults to the other home page). */
@@ -24,6 +24,7 @@ export function Header({ lang, altHref }: { lang: Lang; altHref?: string }) {
         </nav>
 
         <div className={styles.actions}>
+          <AdminSwitch label={lang === "bn" ? "অ্যাডমিন" : "Admin"} className={styles.iconBtn} />
           <LangSwitch to={other} href={altHref ?? homePath(other)} label={t(ui.langSwitch, lang)} className={styles.iconBtn} />
           <ThemeToggle label={t(ui.themeToggle, lang)} className={styles.iconBtn} />
           <WhatsAppButton lang={lang} className={styles.cta} label={{ bn: "WhatsApp", en: "WhatsApp" }} />

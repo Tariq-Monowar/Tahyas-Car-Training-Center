@@ -12,7 +12,7 @@ import {
 import { site } from "@/config/site";
 import styles from "./admin.module.css";
 import CoursePicker from "./CoursePicker";
-import { addDays, hasBengali, todayStr, waNumber } from "./shared";
+import { addDays, todayStr, waNumber } from "./shared";
 
 /** Editable wordings, in the order they appear on the certificate. */
 const TEXT_FIELDS: { key: keyof CertificateTexts; label: string; max: number; wide?: boolean }[] = [
@@ -66,8 +66,6 @@ export default function CustomCertificateModal({
     return () => clearTimeout(t);
   }, [f, texts, no]);
 
-  const notEnglish = hasBengali(f.name) || hasBengali(f.course) || hasBengali(f.line) || hasBengali(no)
-    || Object.values(texts).some(hasBengali);
   const badDates = !!(f.from && f.to && f.from > f.to);
 
   const pf = preview.f;
@@ -84,7 +82,7 @@ export default function CustomCertificateModal({
   });
 
   const upToDate = preview.f === f && preview.texts === texts && preview.no === no;
-  const ready = !!blob && !!f.name.trim() && !!f.course.trim() && !notEnglish && !badDates && upToDate;
+  const ready = !!blob && !!f.name.trim() && !!f.course.trim() && !badDates && upToDate;
   const file = certificateFileName({ name: f.name || "certificate", no });
   const message = [
     `আসসালামু আলাইকুম ${f.name.trim()},`,
@@ -124,7 +122,7 @@ export default function CustomCertificateModal({
 
           <div className={styles.certSide}>
             <p className={styles.hint} style={{ margin: 0 }}>
-              Not saved anywhere — download or send it before closing. Everything on the certificate must be in English.
+              Not saved anywhere — download or send it before closing. You can write in English or বাংলা.
             </p>
 
             <label className={styles.fField}>
@@ -182,7 +180,6 @@ export default function CustomCertificateModal({
               )}
             </div>
 
-            {notEnglish && <div className={styles.formError}>Please write everything in English.</div>}
             {badDates && <div className={styles.formError}>Training start can&apos;t be after the end date.</div>}
 
             <div className={styles.dSection}>Send / save</div>

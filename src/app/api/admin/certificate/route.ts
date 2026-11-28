@@ -38,8 +38,6 @@ export async function POST(req: Request) {
   const course = typeof body.course === "string" ? body.course.trim().slice(0, 80) : "";
   if (!name || !course) return bad("নাম ও কোর্স দিতে হবে");
   const line = typeof body.line === "string" ? body.line.trim().slice(0, 140) : "";
-  // Certificates are English-only (their fonts have no Bengali glyphs).
-  if ([name, course, line].some((v) => /[\u0980-\u09FF]/.test(v))) return bad("সার্টিফিকেটের সব লেখা ইংরেজিতে দিন");
   let issuedOverride: Date | undefined;
   if (body.issuedAt) {
     if (typeof body.issuedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.issuedAt)) return bad("তারিখ সঠিক নয়");

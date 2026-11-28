@@ -6,6 +6,8 @@ const secret = new TextEncoder().encode(
 );
 
 export const COOKIE = "tahyas_admin";
+/** Readable flag (no secret in it) so the public site can show an "Admin" shortcut without a server call. */
+export const FLAG_COOKIE = "tahyas_is_admin";
 
 /**
  * Admin session length. The session is *sliding*: every time the panel loads
@@ -43,5 +45,6 @@ export async function setAdminSession(res: NextResponse) {
     maxAge: 60 * 60 * 24 * SESSION_DAYS,
     path: "/",
   });
+  res.cookies.set(FLAG_COOKIE, "1", { sameSite: "lax", maxAge: 60 * 60 * 24 * SESSION_DAYS, path: "/" });
   return res;
 }

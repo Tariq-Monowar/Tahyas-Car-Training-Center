@@ -7,7 +7,7 @@ import {
 import { site } from "@/config/site";
 import styles from "./admin.module.css";
 import CoursePicker from "./CoursePicker";
-import { certificateMessage, fmtDay, hasBengali, todayStr, waNumber, type Certificate, type Enrollment } from "./shared";
+import { certificateMessage, fmtDay, todayStr, waNumber, type Certificate, type Enrollment } from "./shared";
 
 /** ISO timestamp → local "YYYY-MM-DD". */
 function localDay(iso: string) {
@@ -56,11 +56,9 @@ export default function CertificateModal({
     || (cert.line ?? "") !== line.trim() || localDay(cert.issuedAt) !== issued;
   const file = cert ? certificateFileName(cert) : "certificate.png";
 
-  const notEnglish = hasBengali(name) || hasBengali(course) || hasBengali(line);
 
   async function save() {
     if (!name.trim() || !course.trim()) { toast("নাম ও কোর্স দিতে হবে", "err"); return; }
-    if (notEnglish) { toast("সার্টিফিকেটের সব লেখা ইংরেজিতে দিন", "err"); return; }
     setBusy(true);
     try {
       const r = await fetch("/api/admin/certificate", {
@@ -132,15 +130,15 @@ export default function CertificateModal({
 
           <div className={styles.certSide}>
             <label className={styles.fField}>
-              <span>সার্টিফিকেটে নাম (ইংরেজিতে)</span>
+              <span>সার্টিফিকেটে নাম (ইংরেজি বা বাংলা)</span>
               <input value={name} onChange={(ev) => setName(ev.target.value)} maxLength={80} />
             </label>
             <label className={styles.fField}>
-              <span>কোর্স (ইংরেজিতে)</span>
-              <CoursePicker value={course} onChange={setCourse} otherLabel="অন্য কোর্স (নিজে লিখুন)…" otherPlaceholder="কোর্সের নাম ইংরেজিতে" />
+              <span>কোর্স</span>
+              <CoursePicker value={course} onChange={setCourse} otherLabel="অন্য কোর্স (নিজে লিখুন)…" otherPlaceholder="কোর্সের নাম লিখুন" />
             </label>
             <label className={styles.fField}>
-              <span>বর্ণনার লাইন (ইংরেজিতে, ঐচ্ছিক)</span>
+              <span>বর্ণনার লাইন (ঐচ্ছিক)</span>
               <textarea rows={2} value={line} onChange={(ev) => setLine(ev.target.value)} maxLength={140} placeholder={DEFAULT_LINE} />
             </label>
             <label className={styles.fField}>
@@ -153,12 +151,8 @@ export default function CertificateModal({
                 : <i>তারিখ দেওয়া নেই (সার্টিফিকেটে দেখাবে না)</i>}
             </div>
 
-            {notEnglish && (
-              <div className={styles.formError}>সার্টিফিকেটের সব লেখা ইংরেজিতে হবে — নাম, কোর্স ও বর্ণনা ইংরেজিতে লিখুন।</div>
-            )}
-
             {dirty && (
-              <button className={styles.primaryBtn} onClick={save} disabled={busy || notEnglish} style={{ width: "100%", justifyContent: "center" }}>
+              <button className={styles.primaryBtn} onClick={save} disabled={busy} style={{ width: "100%", justifyContent: "center" }}>
                 <Award size={15} /> {busy ? "সংরক্ষণ হচ্ছে…" : cert ? "পরিবর্তন সংরক্ষণ" : "সার্টিফিকেট তৈরি করুন"}
               </button>
             )}

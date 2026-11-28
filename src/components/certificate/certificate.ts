@@ -15,7 +15,11 @@ const F = {
   script: "TCertGreatVibes",
   serif: "TCertCormorant",
   sign: "TCertSignature",
+  bangla: "TCertBangla",
 };
+
+/** Bangla text is allowed anywhere: it falls back to Noto Serif Bengali (loaded only when needed). */
+const BN = /[\u0980-\u09FF]/;
 
 const FONT_FILES: { family: string; file: string; weight: string; style: string }[] = [
   { family: F.display, file: "cinzel.woff2", weight: "400 900", style: "normal" },
@@ -106,6 +110,14 @@ function loadLogo() {
   return logoPromise;
 }
 
+let banglaPromise: Promise<void> | null = null;
+function loadBangla() {
+  banglaPromise ??= new FontFace(F.bangla, `url(/fonts/certificate/noto-serif-bengali.woff2) format("woff2")`, { weight: "100 900" })
+    .load().then((face) => { document.fonts.add(face); })
+    .catch(() => { banglaPromise = null; });
+  return banglaPromise;
+}
+
 let fontsPromise: Promise<void> | null = null;
 function loadFonts() {
   fontsPromise ??= (async () => {
@@ -123,18 +135,19 @@ function loadFonts() {
 /* ── Drawing helpers ───────────────────────────────────────────────────── */
 type Ctx = CanvasRenderingContext2D;
 
-function setFont(ctx: Ctx, font: string, spacing = 0) {
-  ctx.font = font;
+function setFont(ctx: Ctx, font: string, spacing = 0, text = "") {
+  ctx.font = `${font}, ${F.bangla}`;
+  if (BN.test(text)) spacing = 0; // letter-spacing would pull Bangla conjuncts apart
   if ("letterSpacing" in ctx) (ctx as Ctx & { letterSpacing: string }).letterSpacing = `${spacing}px`;
 }
 
 /** Shrink font size until the text fits maxW. `tpl` gets the size. */
 function fitText(ctx: Ctx, text: string, maxW: number, size: number, tpl: (s: number) => string, spacing = 0) {
   let s = size;
-  setFont(ctx, tpl(s), spacing);
+  setFont(ctx, tpl(s), spacing, text);
   while (ctx.measureText(text).width > maxW && s > 8) {
     s -= 1;
-    setFont(ctx, tpl(s), spacing);
+    setFont(ctx, tpl(s), spacing, text);
   }
   return s;
 }
@@ -221,11 +234,13 @@ function seal(ctx: Ctx, cx: number, cy: number, year: number, ringText: string, 
 
   // text around the ring
   const ring = ringText.trim() + " ";
-  setFont(ctx, `600 6.6px ${F.display}`, 0);
+  setFont(ctx, `600 6.6px ${F.display}`, 0, ring);
   ctx.fillStyle = C.goldLight;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const chars = [...ring];
+  const chars = typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? [...new Intl.Segmenter("bn", { granularity: "grapheme" }).segment(ring)].map((x) => x.segment)
+    : [...ring];
   chars.forEach((ch, i) => {
     const a = (i / chars.length) * Math.PI * 2;
     ctx.save();
@@ -271,6 +286,7 @@ function signature(ctx: Ctx, name: string, x: number, baseline: number) {
 /* ── Main renderer ─────────────────────────────────────────────────────── */
 export async function renderCertificate(d: CertificateData, scale = 2.4): Promise<HTMLCanvasElement> {
   await loadFonts();
+  if ([d.name, d.course, d.line ?? "", ...Object.values(d.texts ?? {})].some((v) => typeof v === "string" && BN.test(v))) await loadBangla();
   const logo = await loadLogo().catch(() => null);
 
   const canvas = document.createElement("canvas");
@@ -335,17 +351,17 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
   /* certificate number (top-left) */
   ctx.textAlign = "left";
   ctx.fillStyle = C.muted;
-  setFont(ctx, `600 7.5px ${F.display}`, 1.5);
+  setFont(ctx, `600 7.5px ${F.display}`, 1.5, T.noLabel);
   ctx.fillText(T.noLabel.toUpperCase(), 66, 74);
   ctx.fillStyle = C.navy;
-  setFont(ctx, `700 11px ${F.display}`, 0.8);
+  setFont(ctx, `700 11px ${F.display}`, 0.8, d.no);
   ctx.fillText(d.no, 66, 89);
 
   /* date of issue (top-right, mirrors the number) */
   const issued = new Date(d.issuedAt);
   ctx.textAlign = "right";
   ctx.fillStyle = C.muted;
-  setFont(ctx, `600 7.5px ${F.display}`, 1.5);
+  setFont(ctx, `600 7.5px ${F.display}`, 1.5, T.dateLabel);
   ctx.fillText(T.dateLabel.toUpperCase(), W - 66, 74);
   ctx.fillStyle = C.navy;
   setFont(ctx, `700 11px ${F.display}`, 0.8);
@@ -397,7 +413,7 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
     const period = d.from && d.to ? `${fmtDate(d.from, true)}  –  ${fmtDate(d.to, true)}`
       : d.from ? `from ${fmtDate(d.from, true)}` : `until ${fmtDate(d.to!, true)}`;
     ctx.fillStyle = C.ink;
-    setFont(ctx, `600 14.5px ${F.serif}`, 0.4);
+    setFont(ctx, `600 14.5px ${F.serif}`, 0.4, T.periodLabel);
     ctx.fillText(`${T.periodLabel}: ${period}`, W / 2, y);
     y += 22;
   }
@@ -421,14 +437,14 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
     ctx.beginPath(); ctx.moveTo(x - 100, 600); ctx.lineTo(x + 100, 600); ctx.stroke();
     if (s.name) {
       ctx.fillStyle = C.navy;
-      setFont(ctx, `700 9.5px ${F.display}`, 1.5);
+      setFont(ctx, `700 9.5px ${F.display}`, 1.5, s.name);
       ctx.fillText(s.name.toUpperCase(), x, 614);
       ctx.fillStyle = C.muted;
-      setFont(ctx, `600 7.5px ${F.display}`, 2);
+      setFont(ctx, `600 7.5px ${F.display}`, 2, s.title);
       ctx.fillText(s.title.toUpperCase(), x, 626);
     } else {
       ctx.fillStyle = C.muted;
-      setFont(ctx, `600 9px ${F.display}`, 2);
+      setFont(ctx, `600 9px ${F.display}`, 2, s.title);
       ctx.fillText(s.title.toUpperCase(), x, 617);
     }
   });
@@ -469,7 +485,7 @@ export function useCertificateImage(data: CertificateData | null) {
 }
 
 export function certificateFileName(d: Pick<CertificateData, "name" | "no">) {
-  const slug = d.name.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 40) || "certificate";
+  const slug = d.name.replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 40) || "certificate";
   return `${slug}-${d.no}.png`;
 }
 
