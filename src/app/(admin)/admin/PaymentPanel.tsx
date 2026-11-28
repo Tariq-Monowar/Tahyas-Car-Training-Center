@@ -83,9 +83,8 @@ export function PaymentPanel({ e, onSaved, toast }: Props) {
       <div className={styles.chips}>
         {!fee && <button type="button" className={styles.chip} onClick={() => setFee(String(finalPrice))}>{tk(finalPrice)} অফার</button>}
         {[1000, 2000, 5000].map((n) => <button key={n} type="button" className={styles.chip} onClick={() => addPaid(n)}>+{tk(n)}</button>)}
-        {m.paid > 0 && [1000, 2000, 5000].filter((n) => n <= m.paid).map((n) => (
-          <button key={-n} type="button" className={`${styles.chip} ${styles.chipMinus}`} onClick={() => addPaid(-n)}>−{tk(n)}</button>
-        ))}
+        {/* one quiet "undo" step; any exact amount can be typed in the পরিশোধিত box */}
+        {m.paid > 0 && <button type="button" className={styles.chip} onClick={() => addPaid(-1000)}>−{tk(1000)}</button>}
         {m.due > 0 && <button type="button" className={`${styles.chip} ${styles.chipStrong}`} onClick={() => setPaid(String(m.net))}>পুরোটা পরিশোধ</button>}
         {extra > 0 && <button type="button" className={`${styles.chip} ${styles.chipStrong}`} onClick={() => setPaid(String(m.net))}>ঠিক {tk(m.net)} করুন</button>}
         {m.paid > 0 && m.net > 0 && m.paid >= m.net && <button type="button" className={styles.chip} onClick={() => setPaid(String(Math.round(m.net / 2)))}>অর্ধেক ({tk(Math.round(m.net / 2))})</button>}

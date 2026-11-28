@@ -1668,7 +1668,6 @@ button.kpi:hover { transform: translateY(-2px); border-color: var(--border-stron
   .kpiRow::-webkit-scrollbar { display: none; }
   .kpi { flex: 0 0 9.5rem; scroll-snap-align: start; }
 }
-.chipMinus { color: var(--red) !important; border-color: color-mix(in srgb, var(--red) 35%, var(--border)) !important; }
 .payHero[data-state="extra"] { --p: var(--blue, #60a5fa); --p-soft: color-mix(in srgb, var(--blue, #60a5fa) 14%, transparent); }
 
 /* ── Admin ⇄ site ─────────────────────────────────────────────────────── */
