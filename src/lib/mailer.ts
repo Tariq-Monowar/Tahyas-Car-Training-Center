@@ -12,8 +12,11 @@ const transporter = nodemailer.createTransport({
 });
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tahiyas-car-training-center.vercel.app";
-/** Images in emails need a public https address — never localhost. */
-const PUBLIC_BASE = BASE.startsWith("https://") ? BASE : "https://tahiyas-car-training-center.vercel.app";
+/**
+ * Email pictures come from the free jsDelivr CDN (straight from the public GitHub repo),
+ * so opening an email never touches the Vercel server.
+ */
+const CDN = "https://cdn.jsdelivr.net/gh/Tariq-Monowar/Tahyas-Car-Training-Center@a865a4b/public/images";
 const FROM = `"তাহয়াস কার ট্রেনিং সেন্টার" <${process.env.NODE_MAILER_USER}>`;
 
 export async function sendEnrollmentEmails(data: {
@@ -199,7 +202,6 @@ export type DueReminder = {
  * instructor time), offers help if paying is hard, and says "ignore if already paid".
  */
 export function dueReminderEmail(d: DueReminder) {
-  const site = PUBLIC_BASE.replace(/\/$/, "");
   const name = esc(d.name);
   const net = Math.max(0, d.fee - d.discount);
   const pct = net ? Math.min(100, Math.round((d.paid / net) * 100)) : 0;
@@ -224,13 +226,13 @@ export function dueReminderEmail(d: DueReminder) {
   <!-- brand -->
   <tr><td style="background:#0b1324;padding:18px 24px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td width="44"><img src="${site}/images/brand/icon-192.png" width="40" height="40" alt="" style="display:block;border-radius:10px"></td>
+      <td width="44"><img src="${CDN}/brand/icon-192.png" width="40" height="40" alt="" style="display:block;border-radius:10px"></td>
       <td style="padding-left:12px;color:#fbbf24;font-size:16px;font-weight:800">তাহয়াস কার ট্রেনিং সেন্টার<br><span style="color:rgba(255,255,255,0.55);font-size:12px;font-weight:500">নিরাপদ ড্রাইভিং, সুরক্ষিত জীবন</span></td>
     </tr></table>
   </td></tr>
 
   <!-- picture: the road ahead -->
-  <tr><td><img src="${site}/images/email/journey.jpg" width="560" alt="গ্রামের পথে আমাদের প্রশিক্ষণের গাড়ি" style="display:block;width:100%;height:auto"></td></tr>
+  <tr><td><img src="${CDN}/email/journey.jpg" width="560" alt="গ্রামের পথে আমাদের প্রশিক্ষণের গাড়ি" style="display:block;width:100%;height:auto"></td></tr>
 
   <!-- message -->
   <tr><td style="padding:28px 28px 8px">

@@ -2,7 +2,7 @@ import { verifyAdminToken, COOKIE } from "@/lib/jwt";
 import { connectDB } from "@/lib/mongodb";
 import { sendDueReminder } from "@/lib/mailer";
 import { Enrollment } from "@/models/Enrollment";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { cookies } from "next/headers";
 import mongoose from "mongoose";
 
@@ -30,13 +30,20 @@ export async function POST(req: Request) {
   if (e.reminderAt && Date.now() - new Date(e.reminderAt).getTime() < GAP_MS)
     return bad("আজ ইতিমধ্যে একবার পাঠানো হয়েছে — ১২ ঘণ্টা পরে আবার পাঠাতে পারবেন", 429);
 
-  try {
-    await sendDueReminder(e.email, { name: e.name, course: e.course, fee, discount, paid, due, trainingEnd: e.trainingEnd ?? null, note });
-  } catch {
-    return bad("ইমেইল পাঠানো যায়নি — একটু পরে আবার চেষ্টা করুন", 502);
-  }
+  // Answer at once; the email goes out in the background (Vercel keeps the function alive for it).
+  // The admin never waits on Gmail, and nothing else on the server is held up.
   const reminderAt = new Date();
+  const prev = e.reminderAt ?? null;
   const r = await Enrollment.findOneAndUpdate({ _id: b.id }, { $set: { reminderAt }, $inc: { reminderCount: 1 } }, { new: true, projection: "reminderAt reminderCount" })
     .lean<{ reminderAt: Date; reminderCount: number }>();
-  return NextResponse.json({ reminderAt: r?.reminderAt ?? reminderAt, reminderCount: r?.reminderCount ?? 1 });
+  const to = e.email;
+  after(async () => {
+    try {
+      await sendDueReminder(to, { name: e.name, course: e.course, fee, discount, paid, due, trainingEnd: e.trainingEnd ?? null, note });
+    } catch {
+      // not sent → undo the mark so the admin can try again
+      await Enrollment.updateOne({ _id: b.id }, { $set: { reminderAt: prev }, $inc: { reminderCount: -1 } }).catch(() => {});
+    }
+  });
+  return NextResponse.json({ reminderAt: r?.reminderAt ?? reminderAt, reminderCount: r?.reminderCount ?? 1 }, { status: 202 });
 }

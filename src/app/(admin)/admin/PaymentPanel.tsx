@@ -24,7 +24,6 @@ export function PaymentPanel({ e, onSaved, onReminded, toast }: Props) {
   const [paid, setPaid] = useState(str(e.paid));
   const [busy, setBusy] = useState(false);
   const [arm, setArm] = useState(false);       // first tap arms, second tap sends
-  const [sending, setSending] = useState(false);
   useEffect(() => { if (!arm) return; const t = setTimeout(() => setArm(false), 4000); return () => clearTimeout(t); }, [arm]);
 
   useEffect(() => { setFee(str(e.fee)); setDisc(str(e.discount)); setPaid(str(e.paid)); }, [e._id, e.fee, e.discount, e.paid]);
@@ -74,19 +73,18 @@ export function PaymentPanel({ e, onSaved, onReminded, toast }: Props) {
     `— ${site.name.bn}`,
   ].join("\n\n"))}`;
 
-  async function remindEmail() {
+  /** Instant for the admin: marked as sent right away, the server mails it in the background. */
+  function remindEmail() {
     if (!arm) { setArm(true); return; }
-    setArm(false); setSending(true);
-    try {
-      const r = await fetch("/api/admin/reminders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: e._id }) });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error);
-      onReminded?.({ reminderAt: String(d.reminderAt), reminderCount: Number(d.reminderCount) || 1 });
-      toast("ইমেইল পাঠানো হয়েছে ✓");
-    } catch (err) {
-      toast(err instanceof Error && err.message ? err.message : "পাঠানো যায়নি", "err");
-    } finally { setSending(false); }
+    setArm(false);
+    const before = { reminderAt: e.reminderAt ?? "", reminderCount: e.reminderCount ?? 0 };
+    onReminded?.({ reminderAt: new Date().toISOString(), reminderCount: (e.reminderCount ?? 0) + 1 });
+    toast("ইমেইল পাঠানো হয়েছে ✓");
+    fetch("/api/admin/reminders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: e._id }) })
+      .then(async (r) => { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error); })
+      .catch((err) => { onReminded?.(before); toast(err instanceof Error && err.message ? err.message : "পাঠানো যায়নি", "err"); });
   }
+
 
   return (
     <div className={styles.payBox}>
@@ -131,8 +129,8 @@ export function PaymentPanel({ e, onSaved, onReminded, toast }: Props) {
           </div>
           <div className={styles.remindBtns}>
             <button type="button" className={`${styles.remindBtn} ${arm ? styles.remindArm : ""}`} onClick={remindEmail}
-              disabled={!e.email || sending} title={e.email ? e.email : "এই স্টুডেন্টের ইমেইল নেই"}>
-              <Mail size={16} /> {sending ? "পাঠানো হচ্ছে…" : !e.email ? "ইমেইল নেই" : arm ? "নিশ্চিত? আবার চাপুন" : "ইমেইল পাঠান"}
+              disabled={!e.email} title={e.email ? e.email : "এই স্টুডেন্টের ইমেইল নেই"}>
+              <Mail size={16} /> {!e.email ? "ইমেইল নেই" : arm ? "নিশ্চিত? আবার চাপুন" : "ইমেইল পাঠান"}
             </button>
             <a className={`${styles.remindBtn} ${styles.remindWa}`} href={waRemind} target="_blank" rel="noreferrer">
               <MessageCircle size={16} /> WhatsApp

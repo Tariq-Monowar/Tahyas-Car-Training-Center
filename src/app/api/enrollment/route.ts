@@ -1,7 +1,7 @@
 import { connectDB } from "@/lib/mongodb";
 import { sendEnrollmentEmails } from "@/lib/mailer";
 import { Enrollment } from "@/models/Enrollment";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 
 function getClientIP(req: NextRequest): string {
   return (
@@ -67,21 +67,12 @@ export async function POST(req: NextRequest) {
       userAgent,
     });
 
-    try {
-      await sendEnrollmentEmails({
-        id: String(doc._id),
-        name: doc.name,
-        phone: doc.phone,
-        email: doc.email || undefined,
-        course: doc.course,
-        age: doc.age || undefined,
-        message: doc.message || undefined,
-        createdAt: doc.createdAt,
-      });
-    } catch (mailErr) {
-      console.error("Email send failed:", mailErr);
-      // Don't fail the enrollment if email fails
-    }
+    // Emails go out after the reply — the applicant sees "done" at once, never waits on Gmail.
+    const mail = {
+      id: String(doc._id), name: doc.name, phone: doc.phone, email: doc.email || undefined,
+      course: doc.course, age: doc.age || undefined, message: doc.message || undefined, createdAt: doc.createdAt,
+    };
+    after(() => sendEnrollmentEmails(mail).catch((mailErr) => console.error("Email send failed:", mailErr)));
 
     return NextResponse.json({ success: true, id: String(doc._id) }, { status: 201 });
   } catch (err) {

@@ -116,7 +116,7 @@ export default function AdminDashboard() {
   const [savingNote, setSavingNote] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<string[] | null>(null);
   const [bulkAsk, setBulkAsk] = useState(false);
-  const [bulkRun, setBulkRun] = useState<{ done: number; total: number } | null>(null);
+
   const [showAdd, setShowAdd] = useState(false);
   const [showCustomCert, setShowCustomCert] = useState(false);
   const [certFor, setCertFor] = useState<string | null>(null);
@@ -437,24 +437,25 @@ export default function AdminDashboard() {
   const REMIND_GAP = 12 * 3_600_000;
   const remindable = items.filter((e) => e.email && e.status !== "cancelled" && money(e).state === "due"
     && !(e.reminderAt && Date.now() - new Date(e.reminderAt).getTime() < REMIND_GAP));
-  async function runBulkRemind() {
+  /** Bulk: the admin isn't kept waiting — each request is quick, Gmail work happens on the server afterwards. */
+  function runBulkRemind() {
     const list = remindable;
-    setBulkAsk(false); setBulkRun({ done: 0, total: list.length });
-    let ok = 0;
-    for (const [i, e] of list.entries()) {
-      try {
-        const r = await fetch("/api/admin/reminders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: e._id }) });
-        if (r.ok) {
-          const d = await r.json();
-          ok++;
-          setItems((prev) => prev.map((x) => (x._id === e._id ? { ...x, reminderAt: String(d.reminderAt), reminderCount: Number(d.reminderCount) || 1 } : x)));
-        }
-      } catch {}
-      setBulkRun({ done: i + 1, total: list.length });
-    }
-    setBulkRun(null);
-    toast(ok === list.length ? `${bn(ok)} জনকে ইমেইল পাঠানো হয়েছে ✓` : `${bn(ok)}/${bn(list.length)} জনকে পাঠানো গেছে`, ok === list.length ? "ok" : "err");
+    setBulkAsk(false);
+    const now = new Date().toISOString();
+    const ids = new Set(list.map((e) => e._id));
+    setItems((prev) => prev.map((x) => (ids.has(x._id) ? { ...x, reminderAt: now, reminderCount: (x.reminderCount ?? 0) + 1 } : x)));
+    toast(`${bn(list.length)} জনকে রিমাইন্ডার পাঠানো হচ্ছে ✓`);
+    (async () => {
+      let failed = 0;
+      for (const e of list) {
+        const ok = await fetch("/api/admin/reminders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: e._id }) })
+          .then((r) => r.ok).catch(() => false);
+        if (!ok) { failed++; setItems((prev) => prev.map((x) => (x._id === e._id ? { ...x, reminderAt: e.reminderAt ?? null, reminderCount: e.reminderCount ?? 0 } : x))); }
+      }
+      if (failed) toast(`${bn(failed)} জনকে পাঠানো যায়নি — পরে আবার চেষ্টা করুন`, "err");
+    })();
   }
+
 
   /* ── Render ── */
   const statCards: { key: Status | "all"; label: string; value: number; icon: React.ReactNode; tone: string }[] = [
@@ -584,10 +585,10 @@ export default function AdminDashboard() {
           </button>
 
           {/* remind everyone who owes (shown with the "who owes" filter) */}
-          {pay === "due" && (remindable.length > 0 || bulkRun) && (
-            <button type="button" className={styles.bulkRemind} onClick={() => setBulkAsk(true)} disabled={!!bulkRun}>
+          {pay === "due" && remindable.length > 0 && (
+            <button type="button" className={styles.bulkRemind} onClick={() => setBulkAsk(true)}>
               <BellRing size={16} />
-              {bulkRun ? `পাঠানো হচ্ছে… ${bn(bulkRun.done)}/${bn(bulkRun.total)}` : `সবাইকে বিনীত রিমাইন্ডার ইমেইল (${bn(remindable.length)} জন)`}
+              {`সবাইকে বিনীত রিমাইন্ডার ইমেইল (${bn(remindable.length)} জন)`}
             </button>
           )}
 
