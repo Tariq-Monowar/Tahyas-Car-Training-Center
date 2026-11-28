@@ -117,3 +117,36 @@
 .guideArrow svg { width: 1.15rem; height: 1.15rem; }
 
 @media (prefers-reduced-motion: reduce) { .track, .post, .lane, .roadStrip span { animation: none; } }
+
+/* Wide screens: the earlier layout — light habit list; guide = heading, full points, button */
+.points, .ctaPill { display: none; }
+@media (min-width: 900px) {
+  .road { gap: 0.2rem; }
+  .road::before, .road::after { display: none; }
+  .road li { min-height: 0; padding: 0.5rem 0; }
+  .stop { width: auto; padding: 0.2rem; }
+  .diamond { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--navy-900); }
+  :global([data-theme="dark"]) .diamond { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--amber-400); }
+
+  .guide { grid-template-columns: 1fr; align-items: start; }
+  .guideBody { gap: 1.1rem; padding: clamp(1.2rem, 1rem + 1.5vw, 1.75rem); }
+  .guideKicker { font-size: var(--step-1); font-weight: 800; letter-spacing: 0; color: var(--heading); }
+  .guideTitle, .chips, .guideArrow { display: none; }
+
+  .points { display: grid; gap: 0.8rem; }
+  .points li { display: flex; align-items: flex-start; gap: 0.75rem; color: var(--text); line-height: 1.55; }
+  .points li > span {
+    flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 0.65rem;
+    background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-ink);
+  }
+  .points svg { width: 1.1rem; height: 1.1rem; }
+
+  .ctaPill {
+    justify-self: start; display: inline-flex; align-items: center; gap: 0.5rem;
+    min-height: 3rem; margin-top: 0.25rem; padding: 0.55rem 1.4rem; border-radius: 999px;
+    background: linear-gradient(135deg, var(--amber-400), var(--amber-500)); color: var(--on-accent);
+    font-weight: 700; box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .ctaPill svg { width: 1.05rem; height: 1.05rem; transition: transform 0.2s; }
+  .guide:hover .ctaPill svg { transform: translateX(4px); }
+}

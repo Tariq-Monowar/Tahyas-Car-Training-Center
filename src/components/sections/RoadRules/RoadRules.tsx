@@ -16,6 +16,12 @@ export function RoadRules({ lang }: { lang: Lang }) {
   const strip = allSigns.slice(0, 14);
   const href = lang === "bn" ? "/road-rules" : "/en/road-rules";
   const bn = lang === "bn";
+  // Wide screens: full sentences + a button. Phones: short chips + an arrow.
+  const points = [
+    { Icon: TrafficCone, text: bn ? "চৌরাস্তায় লাইভ ট্রাফিক — বাতি বদলান, ট্রাফিক পুলিশের কাণ্ড দেখুন" : "A live junction — switch the lights and watch the traffic policeman react" },
+    { Icon: Signpost, text: bn ? `${digits(allSigns.length, lang)}টি রোড সাইন, লেন, রাস্তার দাগ ও আইন` : `${allSigns.length} road signs, lanes, markings and the law` },
+    { Icon: Trophy, text: bn ? "৩ রাউন্ডের কুইজ — খেলে ব্যাজ জিতুন" : "A 3-round quiz — play and win badges" },
+  ];
   const chips = [
     { Icon: TrafficCone, text: bn ? "লাইভ চৌরাস্তা" : "Live junction" },
     { Icon: Signpost, text: bn ? `${digits(allSigns.length, lang)}টি সাইন` : `${allSigns.length} signs` },
@@ -68,6 +74,12 @@ export function RoadRules({ lang }: { lang: Lang }) {
                   <li key={text}><I aria-hidden="true" />{text}</li>
                 ))}
               </ul>
+              <ul className={styles.points}>
+                {points.map(({ Icon: I, text }) => (
+                  <li key={text}><span><I aria-hidden="true" /></span>{text}</li>
+                ))}
+              </ul>
+              <span className={styles.ctaPill}>{t(R.fullPage, lang)} <ArrowRight aria-hidden="true" /></span>
             </div>
             <span className={styles.guideArrow} aria-hidden="true"><ArrowRight /></span>
           </a>
