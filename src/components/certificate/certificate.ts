@@ -313,8 +313,18 @@ function signature(ctx: Ctx, name: string, x: number, baseline: number) {
 }
 
 /* ── Main renderer ─────────────────────────────────────────────────────── */
-export async function renderCertificate(d: CertificateData, scale = 2.4): Promise<HTMLCanvasElement> {
-  await loadFonts();
+/** Start fetching the certificate fonts + logo early (e.g. when the admin panel opens). */
+export function preloadCertificate() {
+  loadFonts().catch(() => {});
+  loadLogo().catch(() => {});
+}
+
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+/** true when the certificate fonts are ready within `ms` (slow network → draw with fallbacks meanwhile). */
+const fontsWithin = (ms: number) => Promise.race([loadFonts().then(() => true, () => false), wait(ms).then(() => false)]);
+
+export async function renderCertificate(d: CertificateData, scale = 2.4, waitFonts = true): Promise<HTMLCanvasElement> {
+  if (waitFonts) await loadFonts();
   if ([d.name, d.course, d.line ?? "", ...Object.values(d.texts ?? {})].some((v) => typeof v === "string" && BN.test(v))) await loadBangla();
   const logo = await loadLogo().catch(() => null);
 
@@ -485,27 +495,47 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
 }
 
 /* ── React hook: render → object URL + Blob ────────────────────────────── */
+/**
+ * Two steps so the preview appears fast, even in the installed app on a slow phone:
+ *  1. a small JPEG preview (quick to draw and encode) — shown at once;
+ *  2. the full-size PNG for download / share, made right after.
+ * If the fonts are slow to arrive, the preview is drawn with fallback fonts after 4 s and
+ * redrawn when they come — it never spins forever.
+ */
 export function useCertificateImage(data: CertificateData | null) {
-  const [state, setState] = useState<{ url: string; blob: Blob } | null>(null);
+  const [state, setState] = useState<{ url: string; blob: Blob | null } | null>(null);
   const [error, setError] = useState(false);
   const key = data ? JSON.stringify(data) : "";
 
   useEffect(() => {
     if (!data) { setState(null); return; }
     let cancelled = false;
-    let url = "";
+    const urls: string[] = [];
+    const toBlob = (c: HTMLCanvasElement, type: string, q?: number) =>
+      new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej()), type, q));
+    const show = (blob: Blob, full: boolean) => {
+      if (cancelled) return;
+      const url = URL.createObjectURL(blob); urls.push(url);
+      setState({ url, blob: full ? blob : null });
+    };
     setError(false);
-    renderCertificate(data)
-      .then((canvas) => new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej()), "image/png")))
-      .then((blob) => {
+    (async () => {
+      const fontsReady = await fontsWithin(4000);
+      // 1) quick preview
+      show(await toBlob(await renderCertificate(data, 1.2, false), "image/jpeg", 0.88), false);
+      if (!fontsReady) {
+        await loadFonts();
         if (cancelled) return;
-        url = URL.createObjectURL(blob);
-        setState({ url, blob });
-      })
-      .catch(() => { if (!cancelled) setError(true); });
+        show(await toBlob(await renderCertificate(data, 1.2, false), "image/jpeg", 0.88), false);
+      }
+      // 2) full quality for download / share (next tick, so the preview paints first)
+      await wait(30);
+      if (cancelled) return;
+      show(await toBlob(await renderCertificate(data, 2.4), "image/png"), true);
+    })().catch(() => { if (!cancelled) setError(true); });
     return () => {
       cancelled = true;
-      if (url) URL.revokeObjectURL(url);
+      urls.forEach((u) => URL.revokeObjectURL(u));
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

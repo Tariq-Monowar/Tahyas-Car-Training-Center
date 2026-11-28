@@ -112,6 +112,11 @@ export default function AdminDashboard() {
 
   // Marks this device as the admin's, so the public site shows an "Admin" shortcut
   useEffect(() => { try { localStorage.setItem("tahyas-admin", "1"); } catch {} }, []);
+  // Warm up the certificate fonts while the admin looks at the list → certificates open fast
+  useEffect(() => {
+    const t = setTimeout(() => { import("@/components/certificate/certificate").then((m) => m.preloadCertificate()).catch(() => {}); }, 1500);
+    return () => clearTimeout(t);
+  }, []);
   const [noteDraft, setNoteDraft] = useState("");
   const [savingNote, setSavingNote] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<string[] | null>(null);
