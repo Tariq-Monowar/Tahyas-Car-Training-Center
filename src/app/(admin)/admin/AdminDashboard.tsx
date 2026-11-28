@@ -806,28 +806,35 @@ export default function AdminDashboard() {
 
               {dTab === "train" && <div className={styles.trainBox}>
                 <TrainingCell e={active} wide />
-                <div className={styles.trainInputs}>
+                <div className={styles.trainForm}>
                   <label className={styles.fField}>
-                    <span>শুরু</span>
+                    <span>শুরুর তারিখ</span>
                     <input type="date" value={trainDraft.start} onChange={(ev) => setTrainDraft((t) => ({ ...t, start: ev.target.value }))} />
                   </label>
+
+                  <div className={styles.fField}>
+                    <span>কত দিনের কোর্স?</span>
+                    <div className={styles.durGrid}>
+                      {[7, 15, 30, 45, 60].map((n) => {
+                        const on = !!trainDraft.start && trainDraft.end === addDays(trainDraft.start, n - 1);
+                        return (
+                          <button key={n} type="button" className={`${styles.dur} ${on ? styles.durOn : ""}`} disabled={!trainDraft.start}
+                            onClick={() => setTrainDraft((t) => ({ ...t, end: addDays(t.start, n - 1) }))}>
+                            <b>{bn(n)}</b><small>দিন</small>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {!trainDraft.start && <small className={styles.durHint}>আগে শুরুর তারিখ দিন</small>}
+                  </div>
+
                   <label className={styles.fField}>
-                    <span>শেষ</span>
+                    <span>শেষের তারিখ</span>
                     <input type="date" value={trainDraft.end} min={trainDraft.start || undefined}
                       onChange={(ev) => setTrainDraft((t) => ({ ...t, end: ev.target.value }))} />
                   </label>
-                </div>
-                <div className={styles.chips}>
-                  {[7, 15, 30, 45, 60].map((n) => (
-                    <button key={n} type="button" className={styles.chip} disabled={!trainDraft.start}
-                      onClick={() => setTrainDraft((t) => ({ ...t, end: addDays(t.start, n - 1) }))}>
-                      {bn(n)} দিন
-                    </button>
-                  ))}
-                </div>
-                <div className={styles.noteFoot}>
-                  <span>{trainDraft.start || trainDraft.end ? "" : "তারিখ দিলে কত দিন বাকি দেখাবে"}</span>
-                  <button className={styles.primaryBtn} onClick={() => saveTraining(active._id)}
+
+                  <button className={`${styles.primaryBtn} ${styles.trainSave}`} onClick={() => saveTraining(active._id)}
                     disabled={savingTrain || (trainDraft.start === dayStr(active.trainingStart) && trainDraft.end === dayStr(active.trainingEnd))}>
                     {savingTrain ? "সংরক্ষণ হচ্ছে…" : "তারিখ সংরক্ষণ"}
                   </button>
