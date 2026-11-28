@@ -37,7 +37,6 @@
 .learn li { display: flex; gap: 0.5rem; align-items: flex-start; }
 .learn svg { flex: none; width: 1.1rem; height: 1.1rem; margin-top: 0.4rem; color: var(--trust); }
 .more { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; }
-.toggle { display: none; }
 .duration { display: flex; align-items: center; gap: 0.5rem; margin-top: auto; padding-top: var(--space-3); font-size: var(--step--1); color: var(--text-muted); }
 .duration svg { width: 1rem; height: 1rem; }
 .cta {
@@ -49,43 +48,3 @@
 .cta svg { width: 1.1rem; height: 1.1rem; color: var(--accent-ink); transition: transform 0.25s var(--ease); }
 .cta:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .cta:hover svg { transform: translateX(4px); }
-
-/* ── Phones: a compact list; tap a row to open its details ─────────── */
-@media (max-width: 639px) {
-  .grid { gap: 0.7rem; }
-  .card {
-    display: grid; grid-template-columns: 5.5rem 1fr 1.75rem; column-gap: 0.9rem; align-items: center;
-    padding: 0.75rem; border-radius: 1.1rem;
-    transition: border-color 0.25s, box-shadow 0.25s;
-  }
-  .card[data-open] { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); box-shadow: var(--shadow-md); }
-  .media { grid-column: 1; grid-row: 1 / span 2; width: 5.5rem; height: 5.5rem; aspect-ratio: auto; border-radius: 0.85rem; overflow: hidden; align-self: start; }
-  .badge { display: none; }
-  .body { display: contents; }
-  .titleRow { grid-column: 2; grid-row: 1; align-self: end; gap: 0.35rem; }
-  .titleRow h3 { font-size: var(--step-1); line-height: 1.3; }
-  .tag { font-size: 0.72rem; padding: 0.05rem 0.5rem; }
-  .desc {
-    grid-column: 2 / span 2; grid-row: 2; align-self: start; margin-top: 0.2rem;
-    font-size: 0.88rem; line-height: 1.5;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .card[data-open] .desc { -webkit-line-clamp: unset; display: block; }
-  .more { display: none; grid-column: 1 / -1; padding-top: 0.6rem; margin-top: 0.75rem; border-top: 1px solid var(--border); }
-  .card[data-open] .more { display: flex; animation: openIn 0.3s ease; }
-  .duration { margin-top: 0.25rem; }
-  .cta { justify-content: center; }
-
-  /* the whole top of the card is the button; the chevron sits on the right */
-  .toggle {
-    display: flex; justify-content: flex-end; align-items: flex-start;
-    position: absolute; left: 0; right: 0; top: 0; height: 7rem;
-    padding: 1rem 0.85rem 0 0; border: 0; background: none; cursor: pointer; color: var(--text-muted);
-    -webkit-tap-highlight-color: transparent;
-  }
-  .toggle svg { width: 1.35rem; height: 1.35rem; transition: transform 0.3s var(--ease), color 0.2s; }
-  .card[data-open] .toggle svg { transform: rotate(180deg); color: var(--accent-ink); }
-  .toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 1.1rem; }
-}
-@keyframes openIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .card[data-open] .more { animation: none; } }

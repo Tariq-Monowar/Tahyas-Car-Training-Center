@@ -7,7 +7,6 @@ import { waLink } from "@/lib/whatsapp";
 import { t, type Lang } from "@/lib/i18n";
 import { Icon } from "@/components/ui/Icon";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { CourseToggle } from "./CourseToggle";
 import styles from "./Courses.module.css";
 
 /** Keep the useful part of each photo inside the 16:10 card. */
@@ -56,7 +55,6 @@ export function Courses({ lang }: { lang: Lang }) {
                     </a>
                   </div>
                 </div>
-                <CourseToggle label={title} detailsId={`course-${c.id}-more`} />
               </li>
             );
           })}
