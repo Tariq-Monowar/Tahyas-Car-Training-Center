@@ -16,6 +16,8 @@ const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tahiyas-car-training-c
  * Email pictures come from the free jsDelivr CDN (straight from the public GitHub repo),
  * so opening an email never touches the Vercel server.
  */
+/** Free Unsplash photo (hand on the wheel, sunny open road) — served by Unsplash's own image CDN. */
+const BANNER = "https://images.unsplash.com/photo-1778862006417-0c6509389e45?w=1120&h=560&fit=crop&crop=center&q=72&fm=jpg";
 const CDN = "https://cdn.jsdelivr.net/gh/Tariq-Monowar/Tahyas-Car-Training-Center@a865a4b/public/images";
 const FROM = `"তাহয়াস কার ট্রেনিং সেন্টার" <${process.env.NODE_MAILER_USER}>`;
 
@@ -206,8 +208,6 @@ export function dueReminderEmail(d: DueReminder) {
   const net = Math.max(0, d.fee - d.discount);
   const pct = net ? Math.min(100, Math.round((d.paid / net) * 100)) : 0;
   const wa = `https://wa.me/8801320381356?text=${encodeURIComponent(`আসসালামু আলাইকুম, আমি ${d.name}। আমার প্রশিক্ষণ ফি পরিশোধের বিষয়ে কথা বলতে চাই।`)}`;
-  const endsAt = d.trainingEnd && d.trainingEnd.getTime() > Date.now()
-    ? d.trainingEnd.toLocaleDateString("bn-BD", { day: "numeric", month: "long" }) : "";
   const row = (k: string, v: string, strong = false) => `
       <tr>
         <td style="padding:9px 0;color:#7a6a55;font-size:14px">${k}</td>
@@ -232,7 +232,7 @@ export function dueReminderEmail(d: DueReminder) {
   </td></tr>
 
   <!-- picture: the road ahead -->
-  <tr><td><img src="${CDN}/email/journey.jpg" width="560" alt="গ্রামের পথে আমাদের প্রশিক্ষণের গাড়ি" style="display:block;width:100%;height:auto"></td></tr>
+  <tr><td><img src="${BANNER}" width="560" height="280" alt="স্টিয়ারিং হাতে, সামনে খোলা রাস্তা" style="display:block;width:100%;height:auto"></td></tr>
 
   <!-- message -->
   <tr><td style="padding:28px 28px 8px">
@@ -261,7 +261,6 @@ export function dueReminderEmail(d: DueReminder) {
     </td></tr></table>
   </td></tr>
 
-  ${endsAt ? `<tr><td style="padding:8px 28px 0;font-size:14px;color:#4b5563">🚗 আপনার প্রশিক্ষণ চলবে <b>${endsAt}</b> পর্যন্ত।</td></tr>` : ""}
   ${d.note ? `<tr><td style="padding:14px 28px 0"><div style="border-left:3px solid #fbbf24;background:#fffbeb;padding:12px 14px;border-radius:8px;font-size:14px;color:#374151;line-height:1.7">${esc(d.note)}</div></td></tr>` : ""}
 
   <!-- help + button -->
