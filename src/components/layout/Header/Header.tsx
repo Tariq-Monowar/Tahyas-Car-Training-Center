@@ -32,6 +32,7 @@ export function Header({ lang, altHref }: { lang: Lang; altHref?: string }) {
             menuLabel={t(ui.menu, lang)}
             closeLabel={t(ui.close, lang)}
             className={styles.iconBtn}
+            lang={lang}
           />
         </div>
       </div>

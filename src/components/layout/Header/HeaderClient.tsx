@@ -1,6 +1,7 @@
 "use client";
 
-import { Languages, Menu, Moon, Sun, X } from "lucide-react";
+import { ChevronRight, Languages, Menu, Moon, Phone, Sun, X } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/Icon";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import styles from "./Header.module.css";
@@ -83,11 +84,20 @@ type MenuProps = {
   menuLabel: string;
   closeLabel: string;
   className: string;
+  lang: "bn" | "en";
 };
 
+/** Same page and same #section as the current URL. */
+function isCurrent(href: string, path: string, hash: string) {
+  const [p, h] = href.split("#");
+  if ((p || path) !== path) return false;
+  return h ? hash === `#${h}` : !hash;
+}
+
 /** Hamburger + bottom-sheet drawer (mobile) / slide-in (tablet+). Swipe-down closes on mobile. */
-export function MobileMenu({ items, menuLabel, closeLabel, className }: MenuProps) {
+export function MobileMenu({ items, menuLabel, closeLabel, className, lang }: MenuProps) {
   const [open, setOpen] = useState(false);
+  const [where, setWhere] = useState({ path: "", hash: "" });
   const [mounted, setMounted] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -98,6 +108,7 @@ export function MobileMenu({ items, menuLabel, closeLabel, className }: MenuProp
 
   useEffect(() => {
     if (!open) return;
+    setWhere({ path: location.pathname, hash: location.hash });
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     panelRef.current?.querySelector<HTMLElement>("a,button")?.focus();
@@ -173,14 +184,28 @@ export function MobileMenu({ items, menuLabel, closeLabel, className }: MenuProp
               onTouchEnd={onTouchEnd}
             >
               <div className={styles.drawerHandle} aria-hidden="true" />
-              <button type="button" className={styles.close} onClick={() => setOpen(false)} aria-label={closeLabel}>
-                <X aria-hidden="true" />
-              </button>
-              <nav className={styles.drawerNav}>
+              <div className={styles.sheetHead}>
+                <div>
+                  <p className={styles.sheetTitle}>{menuLabel}</p>
+                  <p className={styles.sheetSub}>{lang === "bn" ? "তাহয়াস কার ট্রেনিং সেন্টার" : "Tahyas Car Training Center"}</p>
+                </div>
+                <button type="button" className={styles.close} onClick={() => setOpen(false)} aria-label={closeLabel}>
+                  <X aria-hidden="true" />
+                </button>
+              </div>
+              <nav className={styles.sheetGroup}>
                 {items.map((i, idx) => (
-                  <a key={i.href} href={i.href} onClick={() => setOpen(false)} style={{ "--i": idx } as React.CSSProperties}>
-                    <span className={styles.drawerNavIcon} aria-hidden="true">{NAV_SVG_ICONS[idx]}</span>
-                    {i.label}
+                  <a
+                    key={i.href}
+                    href={i.href}
+                    className={styles.row}
+                    aria-current={isCurrent(i.href, where.path, where.hash) ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                    style={{ "--i": idx } as React.CSSProperties}
+                  >
+                    <span className={styles.rowIcon} aria-hidden="true">{NAV_SVG_ICONS[idx]}</span>
+                    <span className={styles.rowLabel}>{i.label}</span>
+                    <ChevronRight className={styles.chev} aria-hidden="true" />
                   </a>
                 ))}
               </nav>
@@ -191,14 +216,14 @@ export function MobileMenu({ items, menuLabel, closeLabel, className }: MenuProp
                   target="_blank" rel="noopener noreferrer"
                   onClick={() => setOpen(false)}
                 >
-                  <span>💬</span> WhatsApp
+                  <WhatsAppIcon size={20} aria-hidden="true" /> WhatsApp
                 </a>
                 <a
                   href="tel:+8801320381356"
                   className={`${styles.drawerActionBtn} ${styles.drawerActionCall}`}
                   onClick={() => setOpen(false)}
                 >
-                  <span>📞</span> কল করুন
+                  <Phone aria-hidden="true" /> {lang === "bn" ? "কল করুন" : "Call"}
                 </a>
               </div>
             </div>
