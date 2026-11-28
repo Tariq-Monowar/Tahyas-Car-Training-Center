@@ -28,26 +28,46 @@ function animateCount(el: HTMLElement) {
 
 export function MotionObserver() {
   useEffect(() => {
+    const SELECTOR = "[data-reveal], [data-count]";
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("lite");
-    const els = document.querySelectorAll<HTMLElement>("[data-reveal], [data-count]");
-    if (reduce || !("IntersectionObserver" in window)) {
-      els.forEach((el) => el.classList.add("is-visible"));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          const el = e.target as HTMLElement;
-          el.classList.add("is-visible");
-          if (el.dataset.count) animateCount(el);
-          io.unobserve(el);
-        }
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const showNow = (el: HTMLElement) => el.classList.add("is-visible");
+
+    const io = reduce || !("IntersectionObserver" in window)
+      ? null
+      : new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (!e.isIntersecting) continue;
+              const el = e.target as HTMLElement;
+              showNow(el);
+              if (el.dataset.count) animateCount(el);
+              io!.unobserve(el);
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+        );
+
+    const watched = new WeakSet<Element>();
+    const track = (root: ParentNode) => {
+      const found = root instanceof HTMLElement && root.matches(SELECTOR)
+        ? [root, ...root.querySelectorAll<HTMLElement>(SELECTOR)]
+        : [...root.querySelectorAll<HTMLElement>(SELECTOR)];
+      for (const el of found) {
+        if (watched.has(el) || el.classList.contains("is-visible")) continue;
+        watched.add(el);
+        if (io) io.observe(el);
+        else showNow(el);
+      }
+    };
+    track(document);
+
+    // Pages swapped in without a reload (bottom nav, links) add new [data-reveal] content later
+    const mo = new MutationObserver((records) => {
+      for (const r of records) r.addedNodes.forEach((n) => { if (n instanceof HTMLElement) track(n); });
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+
+    return () => { mo.disconnect(); io?.disconnect(); };
   }, []);
   return null;
 }

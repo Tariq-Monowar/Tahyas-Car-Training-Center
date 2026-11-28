@@ -1,6 +1,7 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { Lang } from "@/lib/i18n";
 import styles from "./BottomNav.module.css";
 
 const svg = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -23,13 +24,17 @@ const IconChat = () => (
 
 const HOME = 0, COURSES = 1, APPLY = 2, LOCATION = 3, CHAT = 4;
 
-const items = [
-  { label: "হোম", href: "/", Icon: IconHome },
-  { label: "কোর্স", href: "/#courses", Icon: IconCourses },
-  { label: "আবেদন", href: "/enroll", Icon: IconApply },
-  { label: "ঠিকানা", href: "/#location", Icon: IconLocation },
-  { label: "চ্যাট", Icon: IconChat },
-];
+const LABELS = {
+  bn: ["হোম", "কোর্স", "আবেদন", "ঠিকানা", "চ্যাট"],
+  en: ["Home", "Courses", "Enrol", "Location", "Chat"],
+};
+
+function itemsFor(lang: Lang) {
+  const home = lang === "en" ? "/en" : "/";
+  const hrefs = [home, `${home}#courses`, lang === "en" ? "/en/enroll" : "/enroll", `${home}#location`, undefined];
+  const icons = [IconHome, IconCourses, IconApply, IconLocation, IconChat];
+  return LABELS[lang].map((label, i) => ({ label, href: hrefs[i], Icon: icons[i] }));
+}
 
 // Matches the bubble slide duration in BottomNav.module.css (--dur)
 const SLIDE_MS = 420;
@@ -39,7 +44,8 @@ let pendingIndex: number | null = null;
 
 const HASH_INDEX: Record<string, number> = { "#courses": COURSES, "#location": LOCATION };
 
-export function BottomNav() {
+export function BottomNav({ lang = "bn" }: { lang?: Lang }) {
+  const items = itemsFor(lang);
   const pathname = usePathname();
   const router = useRouter();
   const isHome = pathname === "/" || pathname === "/en";
@@ -52,7 +58,14 @@ export function BottomNav() {
 
   // Set once per page from the URL; after that only a tap moves the bubble (scrolling never does)
   useLayoutEffect(() => {
-    if (pendingIndex !== null) { setActive(pendingIndex); pendingIndex = null; }
+    if (pendingIndex !== null) {
+      // Arrived via a tab: open the new page at its top (or its #section), not at the old page's scroll
+      setActive(pendingIndex);
+      pendingIndex = null;
+      const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+      if (target) target.scrollIntoView({ behavior: "instant" });
+      else window.scrollTo({ top: 0, behavior: "instant" });
+    }
     else if (pathname.includes("/enroll")) setActive(APPLY);
     else if (isHome) setActive(HASH_INDEX[location.hash] ?? HOME);
     else setActive(-1);
@@ -63,10 +76,10 @@ export function BottomNav() {
 
   // Pages the nav can jump to are fetched ahead so the switch after the slide is instant
   useEffect(() => {
-    router.prefetch("/");
-    router.prefetch("/enroll");
+    router.prefetch(lang === "en" ? "/en" : "/");
+    router.prefetch(lang === "en" ? "/en/enroll" : "/enroll");
     return () => clearTimeout(navTimer.current);
-  }, [router]);
+  }, [router, lang]);
 
   /** Slide first, then move: same-page targets smooth-scroll, other pages swap client-side once the slide is done. */
   function go(e: React.MouseEvent<HTMLAnchorElement>, idx: number, href: string) {
@@ -74,7 +87,7 @@ export function BottomNav() {
     e.preventDefault();
     setActive(idx);
     const [path, hash] = href.split("#");
-    const samePage = path === pathname || (path === "/" && isHome);
+    const samePage = (path || "/") === pathname;
     if (samePage) {
       const target = hash ? document.getElementById(hash) : null;
       if (target) target.scrollIntoView({ behavior: "smooth" });
@@ -83,7 +96,7 @@ export function BottomNav() {
       return;
     }
     clearTimeout(navTimer.current);
-    navTimer.current = window.setTimeout(() => { pendingIndex = idx; router.push(href); }, SLIDE_MS);
+    navTimer.current = window.setTimeout(() => { pendingIndex = idx; router.push(href, { scroll: false }); }, SLIDE_MS);
   }
 
   useEffect(() => {

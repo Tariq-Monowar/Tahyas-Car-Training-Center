@@ -6,7 +6,7 @@ export const metadata = { title: "ভর্তির আবেদন | তাহ
 
 export default function EnrollPage() {
   return (
-    <PageShell lang="bn">
+    <PageShell lang="bn" altHref="/en/enroll">
       <div className={styles.section}>
         <EnrollForm />
       </div>
