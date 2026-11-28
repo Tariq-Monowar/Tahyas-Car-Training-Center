@@ -4,14 +4,33 @@
  * Nothing is saved — no database record, no server request.
  */
 import { useEffect, useState } from "react";
-import { Award, Download, MessageCircle, Share2, X } from "lucide-react";
+import { Award, Download, MessageCircle, PenLine, RotateCcw, Share2, X } from "lucide-react";
 import {
-  useCertificateImage, DEFAULT_LINE, certificateFileName, downloadBlob, shareImage,
+  useCertificateImage, DEFAULT_LINE, DEFAULT_TEXTS, certificateFileName, downloadBlob, shareImage,
+  type CertificateTexts,
 } from "@/components/certificate/certificate";
 import { site } from "@/config/site";
 import styles from "./admin.module.css";
 import CoursePicker from "./CoursePicker";
 import { addDays, hasBengali, todayStr, waNumber } from "./shared";
+
+/** Editable wordings, in the order they appear on the certificate. */
+const TEXT_FIELDS: { key: keyof CertificateTexts; label: string; max: number; wide?: boolean }[] = [
+  { key: "org", label: "Organisation name", max: 60, wide: true },
+  { key: "address", label: "Address line", max: 90, wide: true },
+  { key: "noLabel", label: "Top-left label", max: 30 },
+  { key: "dateLabel", label: "Top-right label", max: 30 },
+  { key: "title", label: "Big title", max: 24 },
+  { key: "subtitle", label: "Under the title", max: 30 },
+  { key: "intro", label: "Line above the name", max: 70, wide: true },
+  { key: "middle", label: "Line above the course", max: 70, wide: true },
+  { key: "periodLabel", label: "Training period label", max: 30 },
+  { key: "sealCenter", label: "Seal — centre", max: 8 },
+  { key: "sealRing", label: "Seal — text around the ring", max: 50, wide: true },
+  { key: "signName", label: "Signature name", max: 40 },
+  { key: "signTitle", label: "Signature title", max: 40 },
+];
+const EMPTY_TEXTS = Object.fromEntries(TEXT_FIELDS.map((t) => [t.key, ""])) as Record<keyof CertificateTexts, string>;
 
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 function randomNo() {
@@ -32,32 +51,40 @@ export default function CustomCertificateModal({
     line: "",
     phone: "",
   });
-  const [no] = useState(randomNo);
+  const [no, setNo] = useState(randomNo);
+  const [texts, setTexts] = useState(EMPTY_TEXTS);
+  const [showTexts, setShowTexts] = useState(false);
+  const textsEdited = Object.values(texts).some((v) => v.trim());
   const set = (k: keyof typeof f) => (ev: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setF((s) => ({ ...s, [k]: ev.target.value }));
 
   // Re-render the preview only after typing pauses.
-  const [preview, setPreview] = useState(f);
+  const draft = { f, texts, no };
+  const [preview, setPreview] = useState(draft);
   useEffect(() => {
-    const t = setTimeout(() => setPreview(f), 350);
+    const t = setTimeout(() => setPreview({ f, texts, no }), 350);
     return () => clearTimeout(t);
-  }, [f]);
+  }, [f, texts, no]);
 
-  const notEnglish = hasBengali(f.name) || hasBengali(f.course) || hasBengali(f.line);
+  const notEnglish = hasBengali(f.name) || hasBengali(f.course) || hasBengali(f.line) || hasBengali(no)
+    || Object.values(texts).some(hasBengali);
   const badDates = !!(f.from && f.to && f.from > f.to);
 
+  const pf = preview.f;
   const { url, blob, error } = useCertificateImage({
-    name: preview.name.trim() || "Full Name",
-    course: preview.course.trim() || "Course Name",
-    no,
+    name: pf.name.trim() || "Full Name",
+    course: pf.course.trim() || "Course Name",
+    no: preview.no.trim() || "—",
     code: "",
-    line: preview.line.trim(),
-    issuedAt: `${preview.issued || todayStr()}T06:00:00.000Z`,
-    from: preview.from ? `${preview.from}T00:00:00.000Z` : null,
-    to: preview.to ? `${preview.to}T00:00:00.000Z` : null,
+    line: pf.line.trim(),
+    issuedAt: `${pf.issued || todayStr()}T06:00:00.000Z`,
+    from: pf.from ? `${pf.from}T00:00:00.000Z` : null,
+    to: pf.to ? `${pf.to}T00:00:00.000Z` : null,
+    texts: preview.texts,
   });
 
-  const ready = !!blob && !!f.name.trim() && !!f.course.trim() && !notEnglish && !badDates && preview === f;
+  const upToDate = preview.f === f && preview.texts === texts && preview.no === no;
+  const ready = !!blob && !!f.name.trim() && !!f.course.trim() && !notEnglish && !badDates && upToDate;
   const file = certificateFileName({ name: f.name || "certificate", no });
   const message = [
     `আসসালামু আলাইকুম ${f.name.trim()},`,
@@ -126,6 +153,34 @@ export default function CustomCertificateModal({
               <span>Description line (optional)</span>
               <textarea rows={2} value={f.line} onChange={set("line")} maxLength={140} placeholder={DEFAULT_LINE} />
             </label>
+
+            {/* Every other wording on the certificate */}
+            <div className={styles.certTexts} data-open={showTexts || undefined}>
+              <button type="button" className={styles.certTextsToggle} onClick={() => setShowTexts((v) => !v)} aria-expanded={showTexts}>
+                <PenLine size={15} /> Edit all text on the certificate
+                {textsEdited && <span className={styles.certTextsDot}>edited</span>}
+              </button>
+              {showTexts && (
+                <div className={styles.certTextsBody}>
+                  <p className={styles.hint} style={{ margin: 0 }}>Leave a box empty to keep the original wording (shown in grey).</p>
+                  <label className={`${styles.fField} ${styles.certTextWide}`}>
+                    <span>Certificate number</span>
+                    <input value={no} onChange={(ev) => setNo(ev.target.value)} maxLength={30} />
+                  </label>
+                  {TEXT_FIELDS.map((t) => (
+                    <label key={t.key} className={`${styles.fField} ${t.wide ? styles.certTextWide : ""}`}>
+                      <span>{t.label}</span>
+                      <input value={texts[t.key]} maxLength={t.max} placeholder={DEFAULT_TEXTS[t.key]}
+                        onChange={(ev) => setTexts((x) => ({ ...x, [t.key]: ev.target.value }))} />
+                    </label>
+                  ))}
+                  <button type="button" className={`${styles.ghostBtn} ${styles.certTextWide}`} disabled={!textsEdited}
+                    onClick={() => setTexts(EMPTY_TEXTS)}>
+                    <RotateCcw size={14} /> Reset to original wording
+                  </button>
+                </div>
+              )}
+            </div>
 
             {notEnglish && <div className={styles.formError}>Please write everything in English.</div>}
             {badDates && <div className={styles.formError}>Training start can&apos;t be after the end date.</div>}

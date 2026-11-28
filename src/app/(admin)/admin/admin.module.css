@@ -1748,3 +1748,16 @@ button.finCard:hover { transform: translateY(-2px); border-color: var(--border-s
   border: 1px solid color-mix(in srgb, var(--wa) 45%, var(--border)); background: var(--wa-soft); color: var(--wa);
   font-size: 0.85rem; font-weight: 700; text-decoration: none;
 }
+
+/* ── Custom certificate: edit every wording ──────────────────────────── */
+.certTexts { border: 1px solid var(--border); border-radius: 11px; background: var(--bg-sunken); overflow: hidden; }
+.certTexts[data-open] { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.certTextsToggle {
+  display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.7rem 0.85rem;
+  border: 0; background: none; cursor: pointer; font: inherit; font-size: 0.86rem; font-weight: 700; color: var(--text); text-align: left;
+}
+.certTextsToggle:hover { background: var(--bg-hover); }
+.certTextsDot { margin-left: auto; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.7rem; background: var(--accent-soft); color: var(--accent); }
+.certTextsBody { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; padding: 0 0.85rem 0.85rem; }
+.certTextsBody > .hint, .certTextWide { grid-column: 1 / -1; }
+.certTextsBody .ghostBtn { justify-content: center; }

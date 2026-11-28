@@ -25,6 +25,31 @@ const FONT_FILES: { family: string; file: string; weight: string; style: string 
   { family: F.sign, file: "herr-von-muellerhoff.woff2", weight: "400", style: "normal" },
 ];
 
+/** Every fixed wording on the certificate. A custom certificate may override any of them. */
+export interface CertificateTexts {
+  org: string; address: string; title: string; subtitle: string;
+  intro: string; middle: string; periodLabel: string;
+  noLabel: string; dateLabel: string;
+  signName: string; signTitle: string;
+  sealRing: string; sealCenter: string;
+}
+
+export const DEFAULT_TEXTS: CertificateTexts = {
+  org: site.name.en.toUpperCase(),
+  address: site.address.en,
+  title: "CERTIFICATE",
+  subtitle: "OF COMPLETION",
+  intro: "This is to proudly certify that",
+  middle: "has successfully completed the",
+  periodLabel: "Training period",
+  noLabel: "CERTIFICATE NO.",
+  dateLabel: "DATE OF ISSUE",
+  signName: site.certificate.signatories[0]?.name ?? "",
+  signTitle: site.certificate.signatories[0]?.title ?? "",
+  sealRing: `${site.name.en.toUpperCase()} • CERTIFIED •`,
+  sealCenter: site.certificate.prefix,
+};
+
 export interface CertificateData {
   name: string;
   course: string;
@@ -35,6 +60,8 @@ export interface CertificateData {
   line?: string | null;
   from?: string | Date | null;
   to?: string | Date | null;
+  /** Overrides for the fixed wording (blank values fall back to the defaults). */
+  texts?: Partial<CertificateTexts>;
 }
 
 /* Logical canvas size — A4 landscape ratio (1 : √2). Output is scaled up. */
@@ -152,7 +179,7 @@ function cornerOrnament(ctx: Ctx) {
   diamond(ctx, 44, 110, 2.2);
 }
 
-function seal(ctx: Ctx, cx: number, cy: number, year: number) {
+function seal(ctx: Ctx, cx: number, cy: number, year: number, ringText: string, center: string) {
   // ribbons
   ctx.fillStyle = C.navy2;
   for (const dir of [-1, 1]) {
@@ -193,7 +220,7 @@ function seal(ctx: Ctx, cx: number, cy: number, year: number) {
   ctx.beginPath(); ctx.arc(cx, cy, 27, 0, Math.PI * 2); ctx.stroke();
 
   // text around the ring
-  const ring = "TAHYAS CAR TRAINING CENTER • CERTIFIED • ";
+  const ring = ringText.trim() + " ";
   setFont(ctx, `600 6.6px ${F.display}`, 0);
   ctx.fillStyle = C.goldLight;
   ctx.textAlign = "center";
@@ -211,8 +238,8 @@ function seal(ctx: Ctx, cx: number, cy: number, year: number) {
   // centre
   ctx.fillStyle = C.goldLight;
   diamond(ctx, cx, cy - 14, 3);
-  setFont(ctx, `700 12px ${F.display}`, 1);
-  ctx.fillText(site.certificate.prefix, cx, cy + 1);
+  fitText(ctx, center, 46, 12, (s) => `700 ${s}px ${F.display}`, 1);
+  ctx.fillText(center, cx, cy + 1);
   setFont(ctx, `600 7px ${F.display}`, 1.5);
   ctx.fillText(String(year), cx, cy + 14);
   ctx.textBaseline = "alphabetic";
@@ -302,11 +329,14 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
     ctx.restore();
   }
 
+  const T: CertificateTexts = { ...DEFAULT_TEXTS };
+  for (const [k, v] of Object.entries(d.texts ?? {})) if (typeof v === "string" && v.trim()) T[k as keyof CertificateTexts] = v.trim();
+
   /* certificate number (top-left) */
   ctx.textAlign = "left";
   ctx.fillStyle = C.muted;
   setFont(ctx, `600 7.5px ${F.display}`, 1.5);
-  ctx.fillText("CERTIFICATE NO.", 66, 74);
+  ctx.fillText(T.noLabel.toUpperCase(), 66, 74);
   ctx.fillStyle = C.navy;
   setFont(ctx, `700 11px ${F.display}`, 0.8);
   ctx.fillText(d.no, 66, 89);
@@ -316,7 +346,7 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
   ctx.textAlign = "right";
   ctx.fillStyle = C.muted;
   setFont(ctx, `600 7.5px ${F.display}`, 1.5);
-  ctx.fillText("DATE OF ISSUE", W - 66, 74);
+  ctx.fillText(T.dateLabel.toUpperCase(), W - 66, 74);
   ctx.fillStyle = C.navy;
   setFont(ctx, `700 11px ${F.display}`, 0.8);
   ctx.fillText(fmtDate(issued).toUpperCase(), W - 66, 89);
@@ -325,19 +355,19 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
   /* header */
   if (logo) ctx.drawImage(logo, W / 2 - 28, 44, 56, 56);
   ctx.fillStyle = C.navy;
-  setFont(ctx, `700 17px ${F.display}`, 3);
-  ctx.fillText(site.name.en.toUpperCase(), W / 2, 128);
+  fitText(ctx, T.org.toUpperCase(), 620, 17, (s) => `700 ${s}px ${F.display}`, 3);
+  ctx.fillText(T.org.toUpperCase(), W / 2, 128);
   ctx.fillStyle = C.goldDark;
-  setFont(ctx, `italic 500 12.5px ${F.serif}`, 0.4);
-  ctx.fillText(site.address.en, W / 2, 148);
+  fitText(ctx, T.address, 620, 12.5, (s) => `italic 500 ${s}px ${F.serif}`, 0.4);
+  ctx.fillText(T.address, W / 2, 148);
 
   /* title */
   ctx.fillStyle = C.navy;
-  setFont(ctx, `700 50px ${F.display}`, 6);
-  ctx.fillText("CERTIFICATE", W / 2 + 3, 222);
+  fitText(ctx, T.title.toUpperCase(), 560, 50, (s) => `700 ${s}px ${F.display}`, 6);
+  ctx.fillText(T.title.toUpperCase(), W / 2 + 3, 222);
   ctx.fillStyle = C.goldDark;
-  setFont(ctx, `600 14px ${F.display}`, 7);
-  ctx.fillText("OF COMPLETION", W / 2 + 3.5, 249);
+  fitText(ctx, T.subtitle.toUpperCase(), 240, 14, (s) => `600 ${s}px ${F.display}`, 7);
+  ctx.fillText(T.subtitle.toUpperCase(), W / 2 + 3.5, 249);
   goldRule(ctx, W / 2 - 270, W / 2 - 138, 244, 1);
   goldRule(ctx, W / 2 + 138, W / 2 + 270, 244, 1);
   ctx.fillStyle = C.gold;
@@ -346,8 +376,8 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
 
   /* body */
   ctx.fillStyle = C.muted;
-  setFont(ctx, `italic 500 19px ${F.serif}`, 0.2);
-  ctx.fillText("This is to proudly certify that", W / 2, 292);
+  fitText(ctx, T.intro, 640, 19, (s) => `italic 500 ${s}px ${F.serif}`, 0.2);
+  ctx.fillText(T.intro, W / 2, 292);
 
   ctx.fillStyle = C.navy;
   fitText(ctx, d.name, 620, 62, (s) => `400 ${s}px ${F.script}`);
@@ -355,8 +385,8 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
   goldRule(ctx, W / 2 - 250, W / 2 + 250, 372, 1.2);
 
   ctx.fillStyle = C.muted;
-  setFont(ctx, `italic 500 18px ${F.serif}`, 0.2);
-  ctx.fillText("has successfully completed the", W / 2, 404);
+  fitText(ctx, T.middle, 640, 18, (s) => `italic 500 ${s}px ${F.serif}`, 0.2);
+  ctx.fillText(T.middle, W / 2, 404);
 
   ctx.fillStyle = C.goldDark;
   fitText(ctx, d.course.toUpperCase(), 640, 22, (s) => `700 ${s}px ${F.display}`, 2);
@@ -368,7 +398,7 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
       : d.from ? `from ${fmtDate(d.from, true)}` : `until ${fmtDate(d.to!, true)}`;
     ctx.fillStyle = C.ink;
     setFont(ctx, `600 14.5px ${F.serif}`, 0.4);
-    ctx.fillText(`Training period: ${period}`, W / 2, y);
+    ctx.fillText(`${T.periodLabel}: ${period}`, W / 2, y);
     y += 22;
   }
   ctx.fillStyle = C.muted;
@@ -378,7 +408,10 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
   ctx.fillText(line, W / 2, y);
 
   /* signatures */
-  const sigs: readonly { name: string; title: string }[] = site.certificate.signatories;
+  const sigs: readonly { name: string; title: string }[] = [
+    { name: T.signName, title: T.signTitle },
+    ...site.certificate.signatories.slice(1),
+  ];
   const sigX = [230, W - 230];
   sigs.slice(0, 2).forEach((s, i) => {
     const x = sigX[i];
@@ -401,7 +434,7 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
   });
 
   /* seal */
-  seal(ctx, W / 2, 572, issued.getFullYear());
+  seal(ctx, W / 2, 572, issued.getFullYear(), T.sealRing, T.sealCenter);
 
   return canvas;
 }
