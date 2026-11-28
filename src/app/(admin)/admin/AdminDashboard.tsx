@@ -401,7 +401,7 @@ export default function AdminDashboard() {
 
   /* ── Derived ── */
   const activeFilterCount =
-    (course !== "all" ? 1 : 0) + (gender !== "all" ? 1 : 0) + (range !== "all" ? 1 : 0) + (sort !== "newest" ? 1 : 0) + (training !== "all" ? 1 : 0) + (pay !== "all" ? 1 : 0);
+    (course !== "all" ? 1 : 0) + (gender !== "all" ? 1 : 0) + (range !== "all" ? 1 : 0) + (sort !== "newest" ? 1 : 0) + (training !== "all" ? 1 : 0) + (pay !== "all" ? 1 : 0) + (status !== "all" ? 1 : 0);
   const anyFilter = activeFilterCount > 0 || status !== "all" || search.trim() !== "";
 
   function resetFilters() {
@@ -548,18 +548,15 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          {/* status tabs */}
-          <div className={styles.tabs} role="tablist">
-            {(["all", "pending", "confirmed", "cancelled"] as const).map((s) => (
-              <button key={s} role="tab" aria-selected={status === s}
-                className={`${styles.tab} ${status === s ? styles.tabOn : ""}`} onClick={() => setStatus(s)}>
-                {s === "all" ? "সব" : STATUS_LABEL[s]}
-                <span className={styles.tabCount}>{bn(s === "all" ? counts.total : counts[s])}</span>
-              </button>
-            ))}
-          </div>
+          {/* phones: one simple switch for "who still owes money" */}
+          <button type="button" role="switch" aria-checked={pay === "due"} className={styles.dueSwitch}
+            onClick={() => setPay(pay === "due" ? "all" : "due")}>
+            <span className={styles.dueText}>শুধু যাদের টাকা বাকি</span>
+            {finance.dueCount > 0 && <b className={styles.dueCount}>{bn(finance.dueCount)} জন</b>}
+            <i className={styles.dueKnob} />
+          </button>
 
-          {/* payment quick filter — always visible */}
+          {/* payment quick filter — wider screens */}
           <div className={styles.payFilter} role="group" aria-label="পেমেন্ট ফিল্টার">
             <Wallet size={15} className={styles.payFilterIcon} />
             {([["all", "সব পেমেন্ট"], ["due", "বাকি আছে"], ["paid", "পরিশোধিত"], ["nofee", "চুক্তি হয়নি"]] as const).map(([k, label]) => (
@@ -579,6 +576,15 @@ export default function AdminDashboard() {
                 <select value={course} onChange={(e) => setCourse(e.target.value)}>
                   <option value="all">সব কোর্স</option>
                   {courses.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </label>
+              <label className={styles.fGroup}>
+                <span>অবস্থা</span>
+                <select value={status} onChange={(e) => setStatus(e.target.value as Status | "all")}>
+                  <option value="all">সব ({bn(counts.total)})</option>
+                  <option value="pending">অপেক্ষমান ({bn(counts.pending)})</option>
+                  <option value="confirmed">নিশ্চিত ({bn(counts.confirmed)})</option>
+                  <option value="cancelled">বাতিল ({bn(counts.cancelled)})</option>
                 </select>
               </label>
               <label className={styles.fGroup}>
