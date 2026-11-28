@@ -16,8 +16,8 @@ const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tahiyas-car-training-c
  * Email pictures come from the free jsDelivr CDN (straight from the public GitHub repo),
  * so opening an email never touches the Vercel server.
  */
-/** A driving lesson (instructor beside the learner) — served by the free jsDelivr CDN, not Vercel. */
-const BANNER = "https://cdn.jsdelivr.net/gh/Tariq-Monowar/Tahyas-Car-Training-Center@a188257/public/images/email/lesson.jpg";
+/** The website's hero photo (a driving lesson at sunrise) — served by the free jsDelivr CDN, not Vercel. */
+const BANNER = "https://cdn.jsdelivr.net/gh/Tariq-Monowar/Tahyas-Car-Training-Center@47d5d18/public/images/email/hero.jpg";
 const CDN = "https://cdn.jsdelivr.net/gh/Tariq-Monowar/Tahyas-Car-Training-Center@a865a4b/public/images";
 const FROM = `"তাহয়াস কার ট্রেনিং সেন্টার" <${process.env.NODE_MAILER_USER}>`;
 
