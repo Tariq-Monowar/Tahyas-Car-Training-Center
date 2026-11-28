@@ -210,22 +210,3 @@ export function RoadSign({ kind, label, size = 88, num = "40" }: { kind: SignKin
     </svg>
   );
 }
-
-/** A traffic light drawing; `on` lights one lamp. */
-export function TrafficLightSvg({ on, size = 140 }: { on: "red" | "yellow" | "green"; size?: number }) {
-  const lamp = (cy: number, color: string, active: boolean) => (
-    <g>
-      {active && <circle cx="40" cy={cy} r="22" fill={color} opacity=".35" />}
-      <circle cx="40" cy={cy} r="15" fill={active ? color : "#3a4252"} />
-    </g>
-  );
-  return (
-    <svg viewBox="0 0 80 190" width={size * 0.42} height={size} aria-hidden="true">
-      <rect x="14" y="4" width="52" height="150" rx="14" fill="#111827" />
-      {lamp(32, "#ef4444", on === "red")}
-      {lamp(79, "#f5b301", on === "yellow")}
-      {lamp(126, "#22c55e", on === "green")}
-      <rect x="35" y="154" width="10" height="34" fill="#4b5563" />
-    </svg>
-  );
-}

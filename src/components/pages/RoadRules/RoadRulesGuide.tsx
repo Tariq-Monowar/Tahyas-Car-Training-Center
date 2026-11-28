@@ -4,9 +4,8 @@ import { digits, homePath, t, type Lang } from "@/lib/i18n";
 import { LaneDiagram } from "@/components/road/LaneDiagram";
 import { Marking } from "@/components/road/Marking";
 import { RoadProgress } from "@/components/road/RoadProgress";
-import { RoadSign } from "@/components/road/Signs";
 import { SignQuiz } from "@/components/road/SignQuiz";
-import { SwingList } from "@/components/road/SwingList";
+import { SignTabs } from "@/components/road/SignTabs";
 import { TrafficScene } from "@/components/road/TrafficScene";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import road from "@/components/road/Road.module.css";
@@ -67,23 +66,18 @@ export function RoadRulesGuide({ lang }: { lang: Lang }) {
         <div className="container">
           <h2 id="h-signs" className={styles.h2} data-num={digits(2, lang)}>{t(R.signsTitle, lang)}</h2>
           <p className={styles.sub}>{t(R.signsLead, lang)}</p>
-          {R.groups.map((g) => (
-            <div key={g.id} className={styles.group} data-group={g.id}>
-              <div className={styles.groupHead}>
-                <h3>{t(g.name, lang)}</h3>
-                <p>{t(g.hint, lang)}</p>
-              </div>
-              <SwingList className={styles.signs}>
-                {g.signs.map((s, i) => (
-                  <li key={s.kind} className={road.signCard} data-reveal style={{ "--i": Math.min(i, 6) } as React.CSSProperties}>
-                    <RoadSign kind={s.kind} label={t(s.name, lang)} size={76} />
-                    <span className={road.signName}>{t(s.name, lang)}</span>
-                    <span className={road.signMeaning}>{t(s.meaning, lang)}</span>
-                  </li>
-                ))}
-              </SwingList>
-            </div>
-          ))}
+          <SignTabs
+            lang={lang}
+            signClass={road.signCard}
+            nameClass={road.signName}
+            meaningClass={road.signMeaning}
+            groups={R.groups.map((g) => ({
+              id: g.id,
+              name: t(g.name, lang),
+              hint: t(g.hint, lang),
+              signs: g.signs.map((x) => ({ kind: x.kind, name: t(x.name, lang), meaning: t(x.meaning, lang) })),
+            }))}
+          />
         </div>
       </section>
 

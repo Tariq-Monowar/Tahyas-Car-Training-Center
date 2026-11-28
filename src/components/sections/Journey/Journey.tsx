@@ -9,7 +9,7 @@ const icons = [Footprints, Sparkles, Flag];
 /** "From nervous to confident" story band + what happens in the first class. */
 export function Journey({ lang }: { lang: Lang }) {
   return (
-    <section className="section" aria-labelledby="journey-title">
+    <section className="section section--alt" aria-labelledby="journey-title">
       <div className={`container ${styles.inner}`}>
         <div>
           <div className="heading" data-reveal>

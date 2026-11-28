@@ -24,6 +24,7 @@ export function Courses({ lang }: { lang: Lang }) {
       <div className="container">
         <SectionHeading lang={lang} id="courses-title" eyebrow={courses.eyebrow} title={courses.title} lead={courses.lead} center />
 
+        <p className={styles.swipeHint} aria-hidden="true">{lang === "bn" ? "ডানে-বামে সরিয়ে সব কোর্স দেখুন" : "Swipe to see all courses"} <ArrowRight /></p>
         <ul className={styles.grid}>
           {site.courses.map((c, i) => {
             const title = t(c.title, lang);

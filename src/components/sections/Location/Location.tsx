@@ -11,7 +11,7 @@ import styles from "./Location.module.css";
 export function Location({ lang }: { lang: Lang }) {
   const front = realPhoto("center-front");
   return (
-    <section id="location" className={`section section--alt ${styles.section}`} aria-labelledby="location-title">
+    <section id="location" className={`section ${styles.section}`} aria-labelledby="location-title">
       <div className="container">
         <SectionHeading lang={lang} id="location-title" eyebrow={location.eyebrow} title={location.title} center />
         <div className={styles.grid}>

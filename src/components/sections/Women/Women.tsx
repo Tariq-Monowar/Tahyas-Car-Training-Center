@@ -9,7 +9,7 @@ import styles from "./Women.module.css";
 
 export function Women({ lang }: { lang: Lang }) {
   return (
-    <section className="section section--alt" aria-labelledby="women-title">
+    <section className="section" aria-labelledby="women-title">
       <div className={`container ${styles.inner}`}>
         <div className={styles.visual} data-reveal>
           <div className={`photo ${styles.photo}`}>

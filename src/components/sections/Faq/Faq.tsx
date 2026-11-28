@@ -9,7 +9,7 @@ import styles from "./Faq.module.css";
 /** Native <details> accordion: accessible by default, works without JS, animated with CSS. */
 export function Faq({ lang }: { lang: Lang }) {
   return (
-    <section id="faq" className="section" aria-labelledby="faq-title">
+    <section id="faq" className="section section--alt" aria-labelledby="faq-title">
       <div className={`container ${styles.inner}`}>
         <SectionHeading lang={lang} id="faq-title" eyebrow={faq.eyebrow} title={faq.title} center />
         <div className={styles.list}>

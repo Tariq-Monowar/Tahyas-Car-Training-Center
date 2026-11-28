@@ -8,7 +8,7 @@ const icons = [MessageCircle, CalendarCheck, Car, Trophy];
 
 export function Process({ lang }: { lang: Lang }) {
   return (
-    <section id="process" className="section section--alt" aria-labelledby="process-title">
+    <section id="process" className="section" aria-labelledby="process-title">
       <div className="container">
         <SectionHeading lang={lang} id="process-title" eyebrow={process.eyebrow} title={process.title} center />
 
