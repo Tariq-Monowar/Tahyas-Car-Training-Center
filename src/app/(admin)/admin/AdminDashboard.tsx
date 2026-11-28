@@ -17,7 +17,7 @@ import StatusMenu from "./StatusMenu";
 import { PaymentPanel } from "./PaymentPanel";
 import {
   STATUS_LABEL, GENDER_LABEL, DAY, bn, waNumber, dayStr, addDays, fmtDay, trainingInfo, money, tk,
-  tkShort, type Status, type Enrollment, type Certificate, type Finance,
+  tkShort, sentToday, type Status, type Enrollment, type Certificate, type Finance,
 } from "./shared";
 
 /* ── Types & constants ─────────────────────────────────────────────────── */
@@ -434,9 +434,7 @@ export default function AdminDashboard() {
   const proofUrl = active && typeof window !== "undefined" ? `${location.origin}/enroll/confirm/${active._id}` : "";
 
   /* ── Bulk fee reminders: one small request per student, one at a time ── */
-  const REMIND_GAP = 12 * 3_600_000;
-  const remindable = items.filter((e) => e.email && e.status !== "cancelled" && money(e).state === "due"
-    && !(e.reminderAt && Date.now() - new Date(e.reminderAt).getTime() < REMIND_GAP));
+  const remindable = items.filter((e) => e.email && e.status !== "cancelled" && money(e).state === "due" && !sentToday(e.reminderAt));
   /** Bulk: the admin isn't kept waiting — each request is quick, Gmail work happens on the server afterwards. */
   function runBulkRemind() {
     const list = remindable;
@@ -962,7 +960,7 @@ export default function AdminDashboard() {
           <div className={styles.modal} onClick={(e) => e.stopPropagation()} role="alertdialog">
             <div className={styles.modalIcon} style={{ color: "var(--amber)", background: "var(--amber-soft)" }}><BellRing size={22} /></div>
             <h3>{bn(remindable.length)} জনকে রিমাইন্ডার পাঠাবেন?</h3>
-            <p>প্রত্যেককে সম্মানজনক ভাষায় তার নিজের বাকি টাকার হিসাবসহ একটি ইমেইল যাবে। যাদের গত ১২ ঘণ্টায় পাঠানো হয়েছে বা ইমেইল নেই, তারা বাদ থাকবে।</p>
+            <p>প্রত্যেককে সম্মানজনক ভাষায় তার নিজের বাকি টাকার হিসাবসহ একটি ইমেইল যাবে। যাদের আজ ইতিমধ্যে পাঠানো হয়েছে বা ইমেইল নেই, তারা বাদ থাকবে।</p>
             <div className={styles.modalBtns}>
               <button className={styles.ghostBtn} onClick={() => setBulkAsk(false)}>বাতিল</button>
               <button className={styles.primaryBtn} onClick={runBulkRemind} autoFocus>হ্যাঁ, পাঠান</button>

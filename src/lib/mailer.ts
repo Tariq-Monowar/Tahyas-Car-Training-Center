@@ -16,8 +16,8 @@ const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tahiyas-car-training-c
  * Email pictures come from the free jsDelivr CDN (straight from the public GitHub repo),
  * so opening an email never touches the Vercel server.
  */
-/** Free Unsplash photo (hand on the wheel, sunny open road) — served by Unsplash's own image CDN. */
-const BANNER = "https://images.unsplash.com/photo-1778862006417-0c6509389e45?w=1120&h=560&fit=crop&crop=center&q=72&fm=jpg";
+/** A driving lesson (instructor beside the learner) — served by the free jsDelivr CDN, not Vercel. */
+const BANNER = "https://cdn.jsdelivr.net/gh/Tariq-Monowar/Tahyas-Car-Training-Center@a188257/public/images/email/lesson.jpg";
 const CDN = "https://cdn.jsdelivr.net/gh/Tariq-Monowar/Tahyas-Car-Training-Center@a865a4b/public/images";
 const FROM = `"তাহয়াস কার ট্রেনিং সেন্টার" <${process.env.NODE_MAILER_USER}>`;
 
@@ -232,7 +232,7 @@ export function dueReminderEmail(d: DueReminder) {
   </td></tr>
 
   <!-- picture: the road ahead -->
-  <tr><td><img src="${BANNER}" width="560" height="280" alt="স্টিয়ারিং হাতে, সামনে খোলা রাস্তা" style="display:block;width:100%;height:auto"></td></tr>
+  <tr><td><img src="${BANNER}" width="560" height="280" alt="প্রশিক্ষকের পাশে বসে গাড়ি চালানো শিখছেন একজন শিক্ষার্থী" style="display:block;width:100%;height:auto"></td></tr>
 
   <!-- message -->
   <tr><td style="padding:28px 28px 8px">

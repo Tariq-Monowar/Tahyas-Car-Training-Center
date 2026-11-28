@@ -6,8 +6,8 @@ import { NextResponse, after } from "next/server";
 import { cookies } from "next/headers";
 import mongoose from "mongoose";
 
-/** One reminder per student per 12 hours — protects students from a double tap and Gmail from spam limits. */
-const GAP_MS = 12 * 60 * 60 * 1000;
+/** At most one reminder per student per day (Bangladesh time) — students aren't pestered, Gmail limits are safe. */
+const bdDay = (d: Date | number) => new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
 /** POST { id, note? } → sends one polite fee reminder email to that student. */
@@ -27,8 +27,8 @@ export async function POST(req: Request) {
   const fee = e.fee ?? 0, discount = fee ? e.discount ?? 0 : 0, paid = e.paid ?? 0;
   const due = Math.max(0, fee - discount - paid);
   if (!fee || due <= 0) return bad("কোনো বাকি টাকা নেই");
-  if (e.reminderAt && Date.now() - new Date(e.reminderAt).getTime() < GAP_MS)
-    return bad("আজ ইতিমধ্যে একবার পাঠানো হয়েছে — ১২ ঘণ্টা পরে আবার পাঠাতে পারবেন", 429);
+  if (e.reminderAt && bdDay(e.reminderAt) === bdDay(Date.now()))
+    return bad("আজ ইতিমধ্যে পাঠানো হয়েছে — আগামীকাল আবার পাঠাতে পারবেন", 429);
 
   // Answer at once; the email goes out in the background (Vercel keeps the function alive for it).
   // The admin never waits on Gmail, and nothing else on the server is held up.

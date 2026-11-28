@@ -142,3 +142,16 @@ export function certificateMessage(e: Pick<Enrollment, "name" | "course">, cert:
     `— তাহয়াস কার ট্রেনিং সেন্টার`,
   ].join("\n");
 }
+
+/** Calendar day in Bangladesh time (YYYY-MM-DD) — "today" for the once-a-day reminder rule. */
+export const bdDay = (d: string | number | Date) => new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
+export const sentToday = (iso?: string | null) => !!iso && bdDay(iso) === bdDay(Date.now());
+/** e.g. "২৯ নভেম্বর, রাত ১:৫৫" */
+export const whenBn = (iso: string) => {
+  const d = new Date(iso);
+  const date = d.toLocaleDateString("bn-BD", { day: "numeric", month: "long", timeZone: "Asia/Dhaka" });
+  const h = Number(d.toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Dhaka" }));
+  const part = h < 5 ? "রাত" : h < 12 ? "সকাল" : h < 16 ? "দুপুর" : h < 18 ? "বিকেল" : h < 20 ? "সন্ধ্যা" : "রাত";
+  const time = d.toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Dhaka" }).replace(/\s?(AM|PM|পূর্বাহ্ণ|অপরাহ্ণ)/g, "");
+  return `${date}, ${part} ${time}`;
+};

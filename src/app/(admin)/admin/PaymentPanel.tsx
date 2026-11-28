@@ -4,16 +4,12 @@ import { useEffect, useState } from "react";
 import { BellRing, Mail, MessageCircle } from "lucide-react";
 import { finalPrice, site } from "@/config/site";
 import styles from "./admin.module.css";
-import { bn, money, tk, waNumber, type Enrollment } from "./shared";
+import { bn, money, sentToday, tk, waNumber, whenBn, type Enrollment } from "./shared";
 
 type Saved = { fee: number | null; discount: number; paid: number };
 type Reminded = { reminderAt: string; reminderCount: number };
 type Props = { e: Enrollment; onSaved: (s: Saved) => void; onReminded?: (r: Reminded) => void; toast: (t: string, k?: "ok" | "err") => void };
 
-const ago = (iso: string) => {
-  const h = Math.floor((Date.now() - new Date(iso).getTime()) / 3_600_000);
-  return h < 1 ? "এইমাত্র" : h < 24 ? `${bn(h)} ঘণ্টা আগে` : `${bn(Math.floor(h / 24))} দিন আগে`;
-};
 
 const str = (n?: number | null) => (n ? String(n) : "");
 
@@ -117,14 +113,21 @@ export function PaymentPanel({ e, onSaved, onReminded, toast }: Props) {
           <div className={styles.remindHead}>
             <BellRing size={16} />
             <span>মনে করিয়ে দিন</span>
-            <small>{e.reminderCount ? `মোট ${bn(e.reminderCount)} বার · শেষ ${e.reminderAt ? ago(e.reminderAt) : ""}` : "এখনো পাঠানো হয়নি"}</small>
+            <small>{e.reminderCount ? `মোট ${bn(e.reminderCount)} বার পাঠানো হয়েছে` : "এখনো পাঠানো হয়নি"}</small>
           </div>
-          <div className={styles.remindBtns}>
-            <button type="button" className={`${styles.remindBtn} ${arm ? styles.remindArm : ""}`} onClick={remindEmail}
-              disabled={!e.email} title={e.email ? e.email : "এই স্টুডেন্টের ইমেইল নেই"}>
-              <Mail size={16} /> {!e.email ? "ইমেইল নেই" : arm ? "নিশ্চিত? আবার চাপুন" : "ইমেইল পাঠান"}
-            </button>
-          </div>
+          {e.reminderAt && <p className={styles.remindLast}>শেষ ইমেইল: <b>{whenBn(e.reminderAt)}</b></p>}
+          {sentToday(e.reminderAt) ? (
+            <p className={styles.remindToday}>
+              আজ ইতিমধ্যে ইমেইল পাঠানো হয়েছে। একই দিনে বারবার পেলে ছাত্র বিরক্ত হতে পারেন — <b>আগামীকাল আবার পাঠাতে পারবেন।</b>
+            </p>
+          ) : (
+            <div className={styles.remindBtns}>
+              <button type="button" className={`${styles.remindBtn} ${arm ? styles.remindArm : ""}`} onClick={remindEmail}
+                disabled={!e.email} title={e.email ? e.email : "এই স্টুডেন্টের ইমেইল নেই"}>
+                <Mail size={16} /> {!e.email ? "ইমেইল নেই" : arm ? "নিশ্চিত? আবার চাপুন" : "ইমেইল পাঠান"}
+              </button>
+            </div>
+          )}
         </div>
       )}
 
