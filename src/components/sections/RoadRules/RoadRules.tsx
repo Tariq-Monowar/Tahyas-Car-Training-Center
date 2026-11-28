@@ -36,40 +36,42 @@ export function RoadRules({ lang }: { lang: Lang }) {
         />
 
         <div className={styles.panel} data-reveal>
-          {/* Left: the five habits */}
-          <div className={styles.habits}>
-            <h3>{t(safety.title, lang)}</h3>
-            <ol>
-              {safety.items.map((s, i) => (
-                <li key={s.title.en} style={{ "--i": i } as React.CSSProperties}>
-                  <span className={styles.diamond}><Icon name={s.icon} /></span>
-                  <span className={styles.habitText}>{t(s.title, lang)}</span>
-                  <span className={styles.habitNum} aria-hidden="true">{digits(i + 1, lang)}</span>
-                </li>
+          {/* The card's roof: a road with signs drifting past */}
+          <a href={href} className={styles.marquee} aria-hidden="true" tabIndex={-1}>
+            <div className={styles.marqueeTrack}>
+              {[...strip, ...strip].map((s, i) => (
+                <span key={i} className={styles.marqueeSign}><RoadSign kind={s.kind} label="" size={50} /></span>
               ))}
-            </ol>
-          </div>
-
-          {/* Right: the way into the full road-rules page */}
-          <a href={href} className={styles.promo}>
-            <div className={styles.marquee} aria-hidden="true">
-              <div className={styles.marqueeTrack}>
-                {[...strip, ...strip].map((s, i) => (
-                  <span key={i} className={styles.marqueeSign}><RoadSign kind={s.kind} label="" size={52} /></span>
-                ))}
-              </div>
             </div>
-            <div className={styles.promoBody}>
+          </a>
+
+          <div className={styles.body}>
+            {/* The five habits */}
+            <div className={styles.habits}>
+              <h3>{t(safety.title, lang)}</h3>
+              <ul>
+                {safety.items.map((s, i) => (
+                  <li key={s.title.en} style={{ "--i": i } as React.CSSProperties}>
+                    <span className={styles.diamond}><Icon name={s.icon} /></span>
+                    <span>{t(s.title, lang)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* The way into the full road-rules page */}
+            <div className={styles.promo}>
+              <h3>{bn ? "পুরো ট্রাফিক গাইড" : "The full road guide"}</h3>
               <ul className={styles.points}>
                 {points.map(({ Icon: I, text }) => (
                   <li key={text}><span><I aria-hidden="true" /></span>{text}</li>
                 ))}
               </ul>
-              <span className={styles.promoCta}>
+              <a href={href} className={styles.promoCta}>
                 {t(R.fullPage, lang)} <ArrowRight aria-hidden="true" />
-              </span>
+              </a>
             </div>
-          </a>
+          </div>
         </div>
       </div>
     </section>
