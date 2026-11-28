@@ -247,7 +247,7 @@ export function dueReminderEmail(d: DueReminder) {
     <tr><td style="padding:16px 20px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
         ${row("কোর্স", esc(d.course))}
-        ${row("মোট ফি", tkBn(d.fee))}
+        ${row("কোর্স ফি (চুক্তি অনুযায়ী)", tkBn(d.fee))}
         ${d.discount ? row("ছাড়", "− " + tkBn(d.discount)) : ""}
         ${row("পরিশোধিত", tkBn(d.paid))}
         <tr><td colspan="2" style="padding:6px 0"><div style="border-top:1px dashed #e2d3b0"></div></td></tr>
@@ -286,7 +286,7 @@ export function dueReminderEmail(d: DueReminder) {
     `প্রিয় ${d.name},`, "",
     "আসসালামু আলাইকুম। আশা করি ভালো আছেন। আপনার ড্রাইভিং প্রশিক্ষণ সুন্দরভাবে এগিয়ে চলছে।",
     "প্রতিটি ক্লাসে গাড়ির জ্বালানি, রক্ষণাবেক্ষণ ও প্রশিক্ষকের সময়ের খরচ থাকে — তাই সুবিধামতো সময়ে যত দ্রুত সম্ভব বাকি ফি পরিশোধ করলে আমরা কৃতজ্ঞ থাকব।", "",
-    `কোর্স: ${d.course}`, `মোট ফি: ${tkBn(d.fee)}`, ...(d.discount ? [`ছাড়: ${tkBn(d.discount)}`] : []), `পরিশোধিত: ${tkBn(d.paid)}`, `বাকি: ${tkBn(d.due)}`, "",
+    `কোর্স: ${d.course}`, `কোর্স ফি (চুক্তি অনুযায়ী): ${tkBn(d.fee)}`, ...(d.discount ? [`ছাড়: ${tkBn(d.discount)}`] : []), `পরিশোধিত: ${tkBn(d.paid)}`, `বাকি: ${tkBn(d.due)}`, "",
     ...(d.note ? [d.note, ""] : []),
     "কোনো অসুবিধা থাকলে জানান, একসাথে সমাধান খুঁজে নেব। WhatsApp: 01320381356",
     "ইতিমধ্যে পরিশোধ করে থাকলে এই ইমেইলটি উপেক্ষা করুন — ধন্যবাদ!", "",
