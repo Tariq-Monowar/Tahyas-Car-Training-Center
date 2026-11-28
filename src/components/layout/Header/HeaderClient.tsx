@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Languages, Menu, Moon, Phone, Sun, X } from "lucide-react";
+import { Languages, Menu, Moon, Phone, Sun, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/Icon";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -205,7 +205,6 @@ export function MobileMenu({ items, menuLabel, closeLabel, className, lang }: Me
                   >
                     <span className={styles.rowIcon} aria-hidden="true">{NAV_SVG_ICONS[idx]}</span>
                     <span className={styles.rowLabel}>{i.label}</span>
-                    <ChevronRight className={styles.chev} aria-hidden="true" />
                   </a>
                 ))}
               </nav>
