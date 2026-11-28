@@ -12,11 +12,12 @@ import AddStudentModal from "./AddStudentModal";
 import CertificateModal from "./CertificateModal";
 import CustomCertificateModal from "./CustomCertificateModal";
 import { useSidePage } from "./useSidePage";
+import { InstallApp } from "./InstallApp";
 import StatusMenu from "./StatusMenu";
 import { PaymentPanel } from "./PaymentPanel";
 import {
   STATUS_LABEL, GENDER_LABEL, DAY, bn, waNumber, dayStr, addDays, fmtDay, trainingInfo, money, tk,
-  type Status, type Enrollment, type Certificate, type Finance,
+  tkShort, type Status, type Enrollment, type Certificate, type Finance,
 } from "./shared";
 
 /* ── Types & constants ─────────────────────────────────────────────────── */
@@ -448,6 +449,7 @@ export default function AdminDashboard() {
           <span className={styles.brandLabel}>Admin Panel</span>
         </div>
         <div className={styles.topbarRight}>
+          <InstallApp />
           <a className={`${styles.iconBtn} ${styles.siteBtn}`} href="/" title="ওয়েবসাইট দেখুন" aria-label="ওয়েবসাইট দেখুন">
             <Globe size={16} />
           </a>
@@ -508,20 +510,20 @@ export default function AdminDashboard() {
           <div className={`${styles.kpi} ${styles.toneGreen}`}>
             <span className={styles.kpiIcon}><Wallet size={16} /></span>
             <span className={styles.kpiLabel}>আদায় হয়েছে</span>
-            <b className={`${styles.kpiNum} ${styles.kpiMoney}`}>{loading ? <span className={styles.skelNum} /> : tk(finance.collected)}</b>
+            <b className={`${styles.kpiNum} ${styles.kpiMoney}`}>{loading ? <span className={styles.skelNum} /> : <Money n={finance.collected} />}</b>
             <small className={styles.kpiSub}>{finance.contracted ? `চুক্তির ${bn(Math.round((finance.collected / Math.max(1, finance.contracted - finance.discount)) * 100))}%` : "চুক্তি যোগ করলে দেখাবে"}</small>
           </div>
           <button type="button" className={`${styles.kpi} ${styles.toneRed} ${pay === "due" ? styles.kpiOn : ""}`}
             onClick={() => setPay(pay === "due" ? "all" : "due")} aria-pressed={pay === "due"}>
             <span className={styles.kpiIcon}><CircleAlert size={16} /></span>
             <span className={styles.kpiLabel}>বাকি আছে</span>
-            <b className={`${styles.kpiNum} ${styles.kpiMoney}`}>{loading ? <span className={styles.skelNum} /> : tk(finance.due)}</b>
+            <b className={`${styles.kpiNum} ${styles.kpiMoney}`}>{loading ? <span className={styles.skelNum} /> : <Money n={finance.due} />}</b>
             <small className={styles.kpiSub}>{finance.dueCount ? `${bn(finance.dueCount)} জনের কাছে` : "কারও বাকি নেই"}</small>
           </button>
           <div className={`${styles.kpi} ${styles.toneAmber}`}>
             <span className={styles.kpiIcon}><BadgePercent size={16} /></span>
             <span className={styles.kpiLabel}>মোট ছাড়</span>
-            <b className={`${styles.kpiNum} ${styles.kpiMoney}`}>{loading ? <span className={styles.skelNum} /> : tk(finance.discount)}</b>
+            <b className={`${styles.kpiNum} ${styles.kpiMoney}`}>{loading ? <span className={styles.skelNum} /> : <Money n={finance.discount} />}</b>
             <small className={styles.kpiSub}>চুক্তি {tk(finance.contracted)}</small>
           </div>
         </div>
@@ -989,6 +991,16 @@ function PaymentCell({ e }: { e: Enrollment }) {
       <span className={styles.payCellTop}><b>{tk(m.paid)}</b><small>/ {tk(m.net)}</small></span>
       <span className={styles.payBar}><span style={{ width: `${Math.round(m.progress * 100)}%` }} /></span>
       <small className={styles.payCellState}>{m.state === "paid" ? "পরিশোধিত ✓" : `বাকি ${tk(m.due)}`}{m.discount ? ` · ছাড় ${tk(m.discount)}` : ""}</small>
+    </span>
+  );
+}
+
+/* Full amount on wide screens; lakh/crore form on phones so ৳২,৫০,০০,০০০ never overflows a card */
+function Money({ n }: { n: number }) {
+  return (
+    <span title={tk(n)}>
+      <span className={styles.moneyFull}>{tk(n)}</span>
+      <span className={styles.moneyShort}>{tkShort(n)}</span>
     </span>
   );
 }

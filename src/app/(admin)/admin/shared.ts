@@ -36,6 +36,13 @@ export interface Finance { collected: number; due: number; discount: number; con
 
 /** "৳১০,০০০" */
 export const tk = (n: number) => "৳" + Math.round(n).toLocaleString("bn-BD");
+/** Short taka for tight spaces: ৳৮৫,০০০ · ৳১২.৩ লাখ · ৳২.৫ কোটি */
+export function tkShort(n: number) {
+  const r = (x: number) => (Math.round(x * 10) / 10).toLocaleString("bn-BD", { maximumFractionDigits: 1 });
+  if (n >= 1e7) return `৳${r(n / 1e7)} কোটি`;
+  if (n >= 1e5) return `৳${r(n / 1e5)} লাখ`;
+  return tk(n);
+}
 
 /** Money summary for one student. state: nofee = fee not set yet. */
 export function money(e: Pick<Enrollment, "fee" | "discount" | "paid">) {
