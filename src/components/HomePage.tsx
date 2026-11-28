@@ -14,7 +14,6 @@ import { Offer } from "./sections/Offer/Offer";
 import { Process } from "./sections/Process/Process";
 import { RoadRules } from "./sections/RoadRules/RoadRules";
 import { Roadmap } from "./sections/Roadmap/Roadmap";
-import { Safety } from "./sections/Safety/Safety";
 import { Testimonials } from "./sections/Testimonials/Testimonials";
 import { Trainers } from "./sections/Trainers/Trainers";
 import { Women } from "./sections/Women/Women";
@@ -40,8 +39,7 @@ export function HomePage({ lang }: { lang: Lang }) {
       {/* 5. How lessons progress, then how to start */}
       <Roadmap lang={lang} />
       <Process lang={lang} />
-      {/* 6. Learn more: safety, road rules, licence */}
-      <Safety lang={lang} />
+      {/* 6. Learn more: road safety & rules, licence */}
       <RoadRules lang={lang} />
       {site.features.licenseGuide && <License lang={lang} />}
       <Gallery lang={lang} />

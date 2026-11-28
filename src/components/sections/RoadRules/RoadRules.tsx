@@ -1,11 +1,16 @@
 import { ArrowRight, Signpost, TrafficCone, Trophy } from "lucide-react";
+import { safety } from "@/content/copy";
 import { roadRules as R } from "@/content/roadRules";
 import { digits, t, type Lang } from "@/lib/i18n";
+import { Icon } from "@/components/ui/Icon";
 import { RoadSign } from "@/components/road/Signs";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import styles from "./RoadRules.module.css";
 
-/** Home teaser: one card that sells the full /road-rules page instead of repeating it. */
+/**
+ * One home section for everything "on the road": the five safety habits on the left,
+ * and a card that leads to the full road-rules page (signs, live junction, quiz) on the right.
+ */
 export function RoadRules({ lang }: { lang: Lang }) {
   const allSigns = R.groups.flatMap((g) => g.signs);
   const strip = allSigns.slice(0, 14);
@@ -21,27 +26,51 @@ export function RoadRules({ lang }: { lang: Lang }) {
     <section id="road-rules" className={`section ${styles.section}`} aria-labelledby="rr-title">
       <div className={styles.roadStrip} aria-hidden="true"><span /></div>
       <div className="container">
-        <SectionHeading lang={lang} id="rr-title" eyebrow={R.eyebrow} title={R.homeTitle} lead={R.homeLead} center />
+        <SectionHeading
+          lang={lang}
+          id="rr-title"
+          eyebrow={{ bn: "সড়ক নিরাপত্তা ও নিয়ম", en: "Road safety & rules" }}
+          title={R.homeTitle}
+          lead={R.homeLead}
+          center
+        />
 
-        <a href={href} className={styles.promo} data-reveal>
-          <div className={styles.marquee} aria-hidden="true">
-            <div className={styles.marqueeTrack}>
-              {[...strip, ...strip].map((s, i) => (
-                <span key={i} className={styles.marqueeSign}><RoadSign kind={s.kind} label="" size={56} /></span>
+        <div className={styles.panel} data-reveal>
+          {/* Left: the five habits */}
+          <div className={styles.habits}>
+            <h3>{t(safety.title, lang)}</h3>
+            <ol>
+              {safety.items.map((s, i) => (
+                <li key={s.title.en} style={{ "--i": i } as React.CSSProperties}>
+                  <span className={styles.diamond}><Icon name={s.icon} /></span>
+                  <span className={styles.habitText}>{t(s.title, lang)}</span>
+                  <span className={styles.habitNum} aria-hidden="true">{digits(i + 1, lang)}</span>
+                </li>
               ))}
+            </ol>
+          </div>
+
+          {/* Right: the way into the full road-rules page */}
+          <a href={href} className={styles.promo}>
+            <div className={styles.marquee} aria-hidden="true">
+              <div className={styles.marqueeTrack}>
+                {[...strip, ...strip].map((s, i) => (
+                  <span key={i} className={styles.marqueeSign}><RoadSign kind={s.kind} label="" size={52} /></span>
+                ))}
+              </div>
             </div>
-          </div>
-          <div className={styles.promoBody}>
-            <ul className={styles.points}>
-              {points.map(({ Icon, text }) => (
-                <li key={text}><span><Icon aria-hidden="true" /></span>{text}</li>
-              ))}
-            </ul>
-            <span className={styles.promoCta}>
-              {t(R.fullPage, lang)} <ArrowRight aria-hidden="true" />
-            </span>
-          </div>
-        </a>
+            <div className={styles.promoBody}>
+              <ul className={styles.points}>
+                {points.map(({ Icon: I, text }) => (
+                  <li key={text}><span><I aria-hidden="true" /></span>{text}</li>
+                ))}
+              </ul>
+              <span className={styles.promoCta}>
+                {t(R.fullPage, lang)} <ArrowRight aria-hidden="true" />
+              </span>
+            </div>
+          </a>
+        </div>
       </div>
     </section>
   );
