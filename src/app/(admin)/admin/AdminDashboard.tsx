@@ -448,8 +448,8 @@ export default function AdminDashboard() {
           <span className={styles.brandLabel}>Admin Panel</span>
         </div>
         <div className={styles.topbarRight}>
-          <a className={styles.siteBtn} href="/" title="ওয়েবসাইট দেখুন">
-            <Globe size={16} /> <span>সাইট দেখুন</span>
+          <a className={`${styles.iconBtn} ${styles.siteBtn}`} href="/" title="ওয়েবসাইট দেখুন" aria-label="ওয়েবসাইট দেখুন">
+            <Globe size={16} />
           </a>
           <button className={styles.iconBtn} onClick={refresh} title="রিফ্রেশ" aria-label="রিফ্রেশ">
             <RefreshCw size={16} className={refreshing ? styles.spin : ""} />

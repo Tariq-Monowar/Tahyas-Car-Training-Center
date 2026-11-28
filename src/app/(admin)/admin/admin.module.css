@@ -1672,11 +1672,7 @@ button.kpi:hover { transform: translateY(-2px); border-color: var(--border-stron
 .payHero[data-state="extra"] { --p: var(--blue, #60a5fa); --p-soft: color-mix(in srgb, var(--blue, #60a5fa) 14%, transparent); }
 
 /* ── Admin ⇄ site ─────────────────────────────────────────────────────── */
-.siteBtn {
-  display: inline-flex; align-items: center; gap: 0.4rem; height: 36px; padding: 0 0.85rem; border-radius: 9px;
-  border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border)); background: var(--accent-soft);
-  color: var(--text); font-size: 0.85rem; font-weight: 700; text-decoration: none; white-space: nowrap; flex: none;
-}
+.siteBtn { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); background: var(--accent-soft); color: var(--text); text-decoration: none; }
 .siteBtn:hover { border-color: var(--accent); }
 
 /* ── Drawer tabs: one thing at a time ─────────────────────────────────── */
@@ -1732,8 +1728,6 @@ button.kpi:hover { transform: translateY(-2px); border-color: var(--border-stron
 .proofWa { color: var(--wa) !important; border-color: color-mix(in srgb, var(--wa) 45%, var(--border)) !important; background: var(--wa-soft) !important; }
 
 @media (max-width: 760px) {
-  .siteBtn span { display: inline; }
-  .siteBtn { width: auto; padding: 0 0.7rem; }
   .proofBtns > * { height: 46px; }
 
   /* KPIs on phones: tidy 3 × 2 grid, no sideways scrolling */
@@ -1747,7 +1741,6 @@ button.kpi:hover { transform: translateY(-2px); border-color: var(--border-stron
 @media (max-width: 380px) { .dTab { font-size: 0.66rem; } }
 @media (max-width: 420px) {
   .brandName { font-size: 1rem; }
-  .siteBtn { padding: 0 0.55rem; gap: 0.3rem; font-size: 0.8rem; }
 }
 @media (max-width: 350px) { .brandName { display: none; } }
 @media (max-width: 420px) { .brandName { display: none; } }
