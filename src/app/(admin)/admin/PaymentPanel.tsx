@@ -20,6 +20,7 @@ export function PaymentPanel({ e, onSaved, onReminded, toast }: Props) {
   const [paid, setPaid] = useState(str(e.paid));
   const [busy, setBusy] = useState(false);
   const [arm, setArm] = useState(false);       // first tap arms, second tap sends
+  const [askAgain, setAskAgain] = useState(false); // already sent today → ask before sending again
   useEffect(() => { if (!arm) return; const t = setTimeout(() => setArm(false), 4000); return () => clearTimeout(t); }, [arm]);
 
   useEffect(() => { setFee(str(e.fee)); setDisc(str(e.discount)); setPaid(str(e.paid)); }, [e._id, e.fee, e.discount, e.paid]);
@@ -62,13 +63,14 @@ export function PaymentPanel({ e, onSaved, onReminded, toast }: Props) {
   ].filter(Boolean).join("\n"))}`;
 
   /** Instant for the admin: marked as sent right away, the server mails it in the background. */
-  function remindEmail() {
-    if (!arm) { setArm(true); return; }
-    setArm(false);
+  function remindEmail(force = false) {
+    if (!force && sentToday(e.reminderAt)) { setAskAgain(true); return; }
+    if (!force && !arm) { setArm(true); return; }
+    setArm(false); setAskAgain(false);
     const before = { reminderAt: e.reminderAt ?? "", reminderCount: e.reminderCount ?? 0 };
     onReminded?.({ reminderAt: new Date().toISOString(), reminderCount: (e.reminderCount ?? 0) + 1 });
     toast("ইমেইল পাঠানো হয়েছে ✓");
-    fetch("/api/admin/reminders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: e._id }) })
+    fetch("/api/admin/reminders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: e._id, force }) })
       .then(async (r) => { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error); })
       .catch((err) => { onReminded?.(before); toast(err instanceof Error && err.message ? err.message : "পাঠানো যায়নি", "err"); });
   }
@@ -116,13 +118,17 @@ export function PaymentPanel({ e, onSaved, onReminded, toast }: Props) {
             <small>{e.reminderCount ? `মোট ${bn(e.reminderCount)} বার পাঠানো হয়েছে` : "এখনো পাঠানো হয়নি"}</small>
           </div>
           {e.reminderAt && <p className={styles.remindLast}>শেষ ইমেইল: <b>{whenBn(e.reminderAt)}</b></p>}
-          {sentToday(e.reminderAt) ? (
-            <p className={styles.remindToday}>
-              আজ ইতিমধ্যে ইমেইল পাঠানো হয়েছে। একই দিনে বারবার পেলে ছাত্র বিরক্ত হতে পারেন — <b>আগামীকাল আবার পাঠাতে পারবেন।</b>
-            </p>
+          {askAgain ? (
+            <div className={styles.remindToday}>
+              <p>আজ ইতিমধ্যে ইমেইল পাঠানো হয়েছে। একই দিনে বারবার পেলে ছাত্র বিরক্ত হতে পারেন — <b>আগামীকাল পাঠানোই ভালো।</b></p>
+              <div className={styles.remindAsk}>
+                <button type="button" className={styles.remindBtn} onClick={() => setAskAgain(false)}>বাদ দিন</button>
+                <button type="button" className={`${styles.remindBtn} ${styles.remindArm}`} onClick={() => remindEmail(true)}><Mail size={16} /> পাঠান</button>
+              </div>
+            </div>
           ) : (
             <div className={styles.remindBtns}>
-              <button type="button" className={`${styles.remindBtn} ${arm ? styles.remindArm : ""}`} onClick={remindEmail}
+              <button type="button" className={`${styles.remindBtn} ${arm ? styles.remindArm : ""}`} onClick={() => remindEmail()}
                 disabled={!e.email} title={e.email ? e.email : "এই স্টুডেন্টের ইমেইল নেই"}>
                 <Mail size={16} /> {!e.email ? "ইমেইল নেই" : arm ? "নিশ্চিত? আবার চাপুন" : "ইমেইল পাঠান"}
               </button>

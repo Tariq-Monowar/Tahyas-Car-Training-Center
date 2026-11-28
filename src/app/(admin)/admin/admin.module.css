@@ -1888,5 +1888,7 @@ button.kpi:hover { transform: translateY(-2px); border-color: var(--border-stron
 @media (max-width: 760px) { .bulkRemind { width: calc(100% - 1.7rem); margin: 0 0.85rem 0.75rem; } }
 .remindLast { margin: 0; font-size: 0.82rem; color: var(--text-2); }
 .remindLast b { color: var(--text); }
-.remindToday { margin: 0; padding: 0.6rem 0.75rem; border-radius: 10px; background: var(--green-soft); color: var(--text-2); font-size: 0.82rem; line-height: 1.55; }
+.remindToday { display: grid; gap: 0.6rem; margin: 0; padding: 0.7rem 0.75rem; border-radius: 10px; background: var(--green-soft); color: var(--text-2); font-size: 0.82rem; line-height: 1.55; }
 .remindToday b { color: var(--green); }
+.remindToday p { margin: 0; }
+.remindAsk { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }

@@ -10,7 +10,7 @@ import mongoose from "mongoose";
 const bdDay = (d: Date | number) => new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
-/** POST { id, note? } → sends one polite fee reminder email to that student. */
+/** POST { id, note?, force? } → sends one polite fee reminder email to that student. */
 export async function POST(req: Request) {
   const jar = await cookies();
   if (!await verifyAdminToken(jar.get(COOKIE)?.value ?? "")) return bad("Unauthorized", 401);
@@ -27,7 +27,8 @@ export async function POST(req: Request) {
   const fee = e.fee ?? 0, discount = fee ? e.discount ?? 0 : 0, paid = e.paid ?? 0;
   const due = Math.max(0, fee - discount - paid);
   if (!fee || due <= 0) return bad("কোনো বাকি টাকা নেই");
-  if (e.reminderAt && bdDay(e.reminderAt) === bdDay(Date.now()))
+  // a second send on the same day only when the admin confirms it ("পাঠান")
+  if (b.force !== true && e.reminderAt && bdDay(e.reminderAt) === bdDay(Date.now()))
     return bad("আজ ইতিমধ্যে পাঠানো হয়েছে — আগামীকাল আবার পাঠাতে পারবেন", 429);
 
   // Answer at once; the email goes out in the background (Vercel keeps the function alive for it).
