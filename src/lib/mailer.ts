@@ -253,11 +253,11 @@ export function dueReminderEmail(d: DueReminder) {
         <tr><td colspan="2" style="padding:6px 0"><div style="border-top:1px dashed #e2d3b0"></div></td></tr>
         ${row("বাকি আছে", tkBn(d.due), true)}
       </table>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;border-radius:99px;overflow:hidden;background:#efe4cc"><tr>
-        ${pct > 0 ? `<td width="${pct}%" style="background:#16a34a;height:8px;font-size:0;line-height:0">&nbsp;</td>` : ""}
+      ${pct > 0 ? `      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;border-radius:99px;overflow:hidden;background:#efe4cc"><tr>
+        <td width="${pct}%" style="background:#16a34a;height:8px;font-size:0;line-height:0">&nbsp;</td>
         <td style="height:8px;font-size:0;line-height:0">&nbsp;</td>
       </tr></table>
-      <p style="margin:8px 0 0;font-size:12px;color:#7a6a55">আপনি ইতিমধ্যে ${pct.toLocaleString("bn-BD")}% পরিশোধ করেছেন — ধন্যবাদ!</p>
+      <p style="margin:8px 0 0;font-size:12px;color:#7a6a55">আপনি ইতিমধ্যে ${pct.toLocaleString("bn-BD")}% পরিশোধ করেছেন — ধন্যবাদ!</p>` : ""}
     </td></tr></table>
   </td></tr>
 
