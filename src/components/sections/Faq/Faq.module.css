@@ -27,27 +27,52 @@
 
 /* License CTA */
 .licenseCta { margin-top: var(--space-5); }
+/* Mobile: stacked (head → text → full-width buttons). Wide: head+text left, buttons right. */
 .licenseCard {
-  display: flex; align-items: center; gap: var(--space-4);
-  padding: var(--space-5); border-radius: var(--radius);
-  background: linear-gradient(135deg,
-    color-mix(in srgb, var(--accent) 8%, var(--surface)) 0%,
-    var(--surface) 100%);
-  border: 1.5px solid color-mix(in srgb, var(--accent) 35%, var(--border));
-  box-shadow: 0 4px 20px color-mix(in srgb, var(--accent) 10%, transparent);
+  display: grid;
+  grid-template-areas: "head" "text" "actions";
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--surface)), var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--accent) 8%, transparent);
 }
-@media (max-width: 600px) { .licenseCard { flex-wrap: wrap; gap: var(--space-3); } }
-.licenseIcon { font-size: 2rem; flex: none; line-height: 1; }
-.licenseBody { flex: 1; min-width: 0; }
-.licenseTitle { font-weight: 700; color: var(--heading); font-size: var(--step-1); margin-bottom: 0.25rem; }
-.licenseText { color: var(--text-muted); font-size: var(--step--1); line-height: 1.6; }
+@media (min-width: 720px) {
+  .licenseCard {
+    grid-template-areas: "head actions" "text actions";
+    grid-template-columns: 1fr auto;
+    column-gap: 1.5rem;
+    align-items: center;
+    padding: 1.5rem 1.75rem;
+  }
+}
+.licenseHead { grid-area: head; display: flex; align-items: center; gap: 0.75rem; }
+.licenseIcon {
+  display: grid; place-items: center; flex: none;
+  width: 2.75rem; height: 2.75rem; border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent-ink);
+}
+.licenseIcon svg { width: 1.4rem; height: 1.4rem; }
+.licenseTitle { font-weight: 700; color: var(--heading); font-size: var(--step-1); line-height: 1.3; }
+.licenseText { grid-area: text; color: var(--text-muted); font-size: var(--step--1); line-height: 1.7; }
+.licenseActions { grid-area: actions; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+@media (min-width: 720px) { .licenseActions { grid-template-columns: auto; } }
+.licenseBtn, .licenseBtnGhost {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 46px; padding: 0.55rem 1.25rem; border-radius: 999px;
+  font-weight: 700; font-size: var(--step-0); white-space: nowrap; text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
 .licenseBtn {
-  display: inline-flex; align-items: center; white-space: nowrap;
-  padding: 0.65rem 1.4rem; border-radius: 999px;
-  background: linear-gradient(135deg, #fbbf24, #d97706);
-  color: #fff; font-weight: 700; font-size: var(--step-0);
-  box-shadow: 0 4px 14px rgba(217,119,6,0.35);
-  transition: transform 0.2s, box-shadow 0.2s;
-  text-decoration: none;
+  background: linear-gradient(135deg, var(--amber-400), var(--amber-500));
+  color: var(--on-accent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent);
 }
-.licenseBtn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(217,119,6,0.45); }
+.licenseBtnGhost {
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  color: var(--heading);
+}
+.licenseBtn:hover, .licenseBtnGhost:hover { transform: translateY(-2px); }
+.licenseBtnGhost:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }

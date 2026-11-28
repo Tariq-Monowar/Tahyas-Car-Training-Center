@@ -33,20 +33,27 @@ export function Faq({ lang }: { lang: Lang }) {
         {/* License application CTA */}
         <div className={styles.licenseCta} data-reveal>
           <div className={styles.licenseCard}>
-            <div className={styles.licenseIcon}>📋</div>
-            <div className={styles.licenseBody}>
-              <p className={styles.licenseTitle}>
-                {lang === "bn" ? "ড্রাইভিং লাইসেন্সের আবেদন করুন" : "Apply for Driving License"}
-              </p>
-              <p className={styles.licenseText}>
-                {lang === "bn"
-                  ? "কোর্স সম্পন্নের পর আমরা BRTA-র মাধ্যমে লাইসেন্স আবেদনে সহায়তা করি।"
-                  : "After course completion, we assist with BRTA license application."}
-              </p>
+            <div className={styles.licenseHead}>
+              <span className={styles.licenseIcon} aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2.5" /><circle cx="8" cy="12" r="2.2" /><path d="M13.5 10h5M13.5 14h3.5" />
+                </svg>
+              </span>
+              <p className={styles.licenseTitle}>{lang === "bn" ? "ড্রাইভিং লাইসেন্স" : "Driving licence"}</p>
             </div>
-            <a href="/enroll" className={styles.licenseBtn}>
-              {lang === "bn" ? "আবেদন করুন →" : "Apply Now →"}
-            </a>
+            <p className={styles.licenseText}>
+              {lang === "bn"
+                ? "কোর্সের সাথে লাইসেন্স পরীক্ষার (জিগজ্যাগ, র‍্যাম্প, রিভার্স) প্রস্তুতি নিন। BRTA আবেদনের ধাপ ও কাগজপত্র দেখুন গাইডে।"
+                : "Prepare for the licence test (zig-zag, ramp, reverse) with your course. See the BRTA steps and documents in our guide."}
+            </p>
+            <div className={styles.licenseActions}>
+              <a href={lang === "bn" ? "/enroll" : "/en/enroll"} className={styles.licenseBtn}>
+                {lang === "bn" ? "ভর্তি হন" : "Enrol now"}
+              </a>
+              <a href={lang === "bn" ? "/license" : "/en/license"} className={styles.licenseBtnGhost}>
+                {lang === "bn" ? "লাইসেন্স গাইড" : "Licence guide"}
+              </a>
+            </div>
           </div>
         </div>
       </div>

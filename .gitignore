@@ -1,6 +1,7 @@
 node_modules/
 .next/
 out/
+.env
 .env*.local
 .vercel
 *.tsbuildinfo
@@ -9,4 +10,3 @@ next-env.d.ts
 
 # Raw brief contains a secret key — never commit
 application row data/
-config.bat

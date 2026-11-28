@@ -14,7 +14,7 @@ export function PageShell({ lang, altHref, children }: { lang: Lang; altHref?: s
       <main id="main" style={{ paddingBottom: "calc(90px + env(safe-area-inset-bottom))" }}>{children}</main>
       <Footer lang={lang} />
       <Chat lang={lang} />
-      <BottomNav />
+      <BottomNav lang={lang} />
     </>
   );
 }
