@@ -65,14 +65,6 @@ export function PaymentPanel({ e, onSaved, onReminded, toast }: Props) {
     `ধন্যবাদ — ${site.name.bn}`,
   ].filter(Boolean).join("\n"))}`;
 
-  const waRemind = `https://wa.me/${waNumber(e.phone)}?text=${encodeURIComponent([
-    `আসসালামু আলাইকুম ${e.name},`,
-    "আশা করি ভালো আছেন। আপনার ড্রাইভিং প্রশিক্ষণ সুন্দরভাবে এগিয়ে চলছে — আপনাকে পেয়ে আমরা আনন্দিত।",
-    `প্রতিটি ক্লাসে গাড়ির জ্বালানি, রক্ষণাবেক্ষণ ও প্রশিক্ষকের খরচ থাকে, তাই সুবিধামতো সময়ে যত দ্রুত সম্ভব বাকি ${tk(saved.due)} পরিশোধ করলে আমরা কৃতজ্ঞ থাকব।`,
-    "কোনো অসুবিধা থাকলে জানাবেন, একসাথে সমাধান করে নেব। ইতিমধ্যে দিয়ে থাকলে অনেক ধন্যবাদ! 🤝",
-    `— ${site.name.bn}`,
-  ].join("\n\n"))}`;
-
   /** Instant for the admin: marked as sent right away, the server mails it in the background. */
   function remindEmail() {
     if (!arm) { setArm(true); return; }
@@ -125,16 +117,13 @@ export function PaymentPanel({ e, onSaved, onReminded, toast }: Props) {
           <div className={styles.remindHead}>
             <BellRing size={16} />
             <span>মনে করিয়ে দিন</span>
-            <small>{e.reminderAt ? `শেষ ইমেইল ${ago(e.reminderAt)}${e.reminderCount && e.reminderCount > 1 ? ` · মোট ${bn(e.reminderCount)} বার` : ""}` : "বিনয়ী, সম্মানজনক ভাষায়"}</small>
+            <small>{e.reminderCount ? `মোট ${bn(e.reminderCount)} বার · শেষ ${e.reminderAt ? ago(e.reminderAt) : ""}` : "এখনো পাঠানো হয়নি"}</small>
           </div>
           <div className={styles.remindBtns}>
             <button type="button" className={`${styles.remindBtn} ${arm ? styles.remindArm : ""}`} onClick={remindEmail}
               disabled={!e.email} title={e.email ? e.email : "এই স্টুডেন্টের ইমেইল নেই"}>
               <Mail size={16} /> {!e.email ? "ইমেইল নেই" : arm ? "নিশ্চিত? আবার চাপুন" : "ইমেইল পাঠান"}
             </button>
-            <a className={`${styles.remindBtn} ${styles.remindWa}`} href={waRemind} target="_blank" rel="noreferrer">
-              <MessageCircle size={16} /> WhatsApp
-            </a>
           </div>
         </div>
       )}
