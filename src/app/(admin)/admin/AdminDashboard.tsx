@@ -763,7 +763,9 @@ export default function AdminDashboard() {
                 <span className={`${styles.avatar} ${styles.avatarLg}`} data-status={active.status}>{initials(active.name)}</span>
                 <div className={styles.personText}>
                   <span className={styles.drawerName}>{active.name}</span>
-                  <span className={`${styles.badge} ${styles[active.status]}`}>{STATUS_LABEL[active.status]}</span>
+                  <span className={styles.headStatus}>
+                    <StatusMenu value={active.status} name={active.name} onChange={(st) => updateStatus([active._id], st)} />
+                  </span>
                 </div>
               </div>
               <button className={`${styles.iconBtn} ${styles.drawerX}`} onClick={page.close} aria-label="বন্ধ করুন"><X size={18} /></button>
@@ -776,23 +778,12 @@ export default function AdminDashboard() {
                 {active.email && <a href={`mailto:${active.email}`} className={styles.quickBtn}><Mail size={16} /> ইমেইল</a>}
               </div>
 
-              <h3 className={styles.dSection}>অবস্থা পরিবর্তন</h3>
-              <div className={styles.statusSwitch}>
-                {(["pending", "confirmed", "cancelled"] as const).map((s) => (
-                  <button key={s} className={`${styles.switchBtn} ${active.status === s ? styles[`sw_${s}`] : ""}`}
-                    onClick={() => active.status !== s && updateStatus([active._id], s)}>
-                    {s === "pending" ? <Clock size={14} /> : s === "confirmed" ? <CircleCheck size={14} /> : <CircleX size={14} />}
-                    {STATUS_LABEL[s]}
-                  </button>
-                ))}
-              </div>
-
               {/* One thing at a time — short and thumb-friendly on phones */}
               <div className={styles.dTabs} role="tablist">
                 {([
                   ["pay", <Wallet key="i" size={16} />, "পেমেন্ট", money(active).state === "due" ? "dot" : ""],
                   ["train", <GraduationCap key="i" size={16} />, "ট্রেনিং", ""],
-                  ["cert", <Award key="i" size={16} />, "সার্টিফিকেট", active.certificate ? "ok" : ""],
+                  ["cert", <Award key="i" size={16} />, "সনদ", active.certificate ? "ok" : ""],
                   ["info", <Info key="i" size={16} />, "তথ্য", active.adminNote || active.message ? "dot" : ""],
                 ] as const).map(([k, icon, label, mark]) => (
                   <button key={k} type="button" role="tab" aria-selected={dTab === k}

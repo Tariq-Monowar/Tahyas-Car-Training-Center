@@ -1791,3 +1791,5 @@ button.kpi:hover { transform: translateY(-2px); border-color: var(--border-stron
   .payFilter { padding: 0.6rem 1rem; }
   .pf { height: 38px; font-size: 0.85rem; }
 }
+.headStatus { display: inline-flex; margin-top: 0.3rem; }
+.headStatus .statusPill { height: 30px; padding: 0 0.6rem 0 0.75rem; font-size: 0.8rem; }
