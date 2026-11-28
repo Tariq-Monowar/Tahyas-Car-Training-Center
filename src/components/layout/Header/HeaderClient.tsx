@@ -109,9 +109,20 @@ export function MobileMenu({ items, menuLabel, className, lang }: MenuProps) {
   useEffect(() => {
     if (!open) return;
     setWhere({ path: location.pathname, hash: location.hash });
+    const html = document.documentElement;
     const prev = document.body.style.overflow;
+    const prevHtml = html.style.overflow;
     document.body.style.overflow = "hidden";
-    panelRef.current?.querySelector<HTMLElement>("a,button")?.focus();
+    html.style.overflow = "hidden";
+    // overflow:hidden doesn't stop finger scrolling on phones, so block touch-moves that would reach the page
+    const panel = panelRef.current;
+    const blockPageScroll = (e: TouchEvent) => {
+      if (!panel || !panel.contains(e.target as Node)) { e.preventDefault(); return; }
+      const listScrolls = panel.scrollHeight > panel.clientHeight + 1;
+      if (!listScrolls || dragDelta.current > 0) e.preventDefault();
+    };
+    document.addEventListener("touchmove", blockPageScroll, { passive: false });
+    panelRef.current?.querySelector<HTMLElement>("a,button")?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
       if (e.key === "Tab" && panelRef.current) {
@@ -124,8 +135,10 @@ export function MobileMenu({ items, menuLabel, className, lang }: MenuProps) {
     document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
+      html.style.overflow = prevHtml;
+      document.removeEventListener("touchmove", blockPageScroll);
       document.removeEventListener("keydown", onKey);
-      triggerRef.current?.focus();
+      triggerRef.current?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -137,7 +150,8 @@ export function MobileMenu({ items, menuLabel, className, lang }: MenuProps) {
   function onTouchMove(e: React.TouchEvent) {
     if (dragStartY.current === null) return;
     const dy = e.touches[0].clientY - dragStartY.current;
-    if (dy > 0 && panelRef.current) {
+    // Only drag the sheet down when its own list is already at the top
+    if (dy > 0 && panelRef.current && panelRef.current.scrollTop <= 0) {
       dragDelta.current = dy;
       panelRef.current.style.transform = `translateY(${dy}px)`;
       panelRef.current.style.transition = "none";
