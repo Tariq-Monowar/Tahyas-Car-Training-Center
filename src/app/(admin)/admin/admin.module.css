@@ -1446,6 +1446,7 @@
       "chk person person"
       "chk phone  course"
       "chk train  train"
+      "chk pay    pay"
       "chk status actions";
     align-items: center;
     column-gap: 0.5rem;
@@ -1465,6 +1466,7 @@
   .table td[data-label="ফোন"] { grid-area: phone; }
   .table td[data-label="কোর্স"] { grid-area: course; justify-self: end; max-width: 100%; }
   .table td[data-label="ট্রেনিং"] { grid-area: train; }
+  .table td[data-label="পেমেন্ট"] { grid-area: pay; }
   .table td[data-label="অবস্থা"] { grid-area: status; }
   .table td.actions { grid-area: actions; justify-self: end; display: flex; gap: 0.35rem; }
   .table td.actions .actView,
@@ -1487,33 +1489,13 @@
   .toolbar { flex-wrap: nowrap; }
   .table th, .table td { padding-left: 0.7rem; padding-right: 0.7rem; }
   .personSub { max-width: 210px; }
-  .table td.actions .actView { display: none; } /* clicking the row opens details */
+  .table td.actions .actView, .table td.actions .actDanger { display: none; } /* row click opens details; delete is there */
+  .table th:nth-child(3), .table td[data-label="ফোন"] { display: none; }
+  .train { min-width: 130px; }
+  .payCell { min-width: 8rem; }
 }
-
-/* ══ Draggable bottom sheet handle (phones) ══ */
-.sheetGrab { display: none; }
-@media (max-width: 760px) {
-  .drawer { height: calc(100dvh - 56px - env(safe-area-inset-top)); border-radius: 18px 18px 0 0; will-change: height, transform; }
-  .drawer::before { content: none; }
-  .sheetGrab {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex: none;
-    height: 26px;
-    margin-bottom: -6px;
-    touch-action: none;
-    cursor: grab;
-  }
-  .sheetGrab span {
-    width: 44px; height: 5px;
-    border-radius: 999px;
-    background: var(--border-strong);
-    transition: background 0.15s, width 0.15s;
-  }
-  .sheetGrab:active span { background: var(--muted); width: 56px; }
-  .drawerHead { padding-top: 0.4rem; touch-action: none; user-select: none; }
-}
+.personPhone { font-size: 0.8rem; font-weight: 600; color: var(--blue); text-decoration: none; }
+.personPhone:hover { text-decoration: underline; }
 
 /* ══ Status picker (replaces the native <select>) ══ */
 .statusPill {
@@ -1793,3 +1775,5 @@ button.kpi:hover { transform: translateY(-2px); border-color: var(--border-stron
 }
 .headStatus { display: inline-flex; margin-top: 0.3rem; }
 .headStatus .statusPill { height: 30px; padding: 0 0.6rem 0 0.75rem; font-size: 0.8rem; }
+
+@media (max-width: 1200px) { .personPhone { display: none; } }

@@ -705,6 +705,7 @@ export default function AdminDashboard() {
                                 {e.adminNote && <StickyNote size={12} className={styles.noteIcon} aria-label="নোট আছে" />}
                                 {e.certificate && <Award size={13} className={styles.certIcon} aria-label="সার্টিফিকেট দেওয়া হয়েছে" />}
                               </span>
+                              <a className={styles.personPhone} href={`tel:${e.phone}`} onClick={(ev) => ev.stopPropagation()}>{e.phone}</a>
                               <span className={styles.personSub}>
                                 {e.source === "admin" ? "অ্যাডমিন যোগ করেছেন" : `আবেদন ${relative(e.createdAt)}`}
                                 {e.email ? ` · ${e.email}` : ""}
