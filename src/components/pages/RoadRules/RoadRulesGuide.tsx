@@ -7,7 +7,7 @@ import { RoadProgress } from "@/components/road/RoadProgress";
 import { RoadSign } from "@/components/road/Signs";
 import { SignQuiz } from "@/components/road/SignQuiz";
 import { SwingList } from "@/components/road/SwingList";
-import { TrafficLight } from "@/components/road/TrafficLight";
+import { TrafficScene } from "@/components/road/TrafficScene";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import road from "@/components/road/Road.module.css";
 import styles from "./RoadRulesGuide.module.css";
@@ -28,7 +28,7 @@ export function RoadRulesGuide({ lang }: { lang: Lang }) {
     { id: "law", label: R.lawTitle },
     { id: "quiz", label: { bn: "নিজেকে যাচাই", en: "Quick quiz" } },
   ];
-  const quizItems = R.groups.flatMap((g) => g.signs.map((s) => ({ kind: s.kind, name: t(s.name, lang) })));
+  const quizItems = R.groups.flatMap((g) => g.signs.map((s) => ({ kind: s.kind, name: t(s.name, lang), meaning: t(s.meaning, lang), group: g.id })));
 
   return (
     <>
@@ -49,23 +49,14 @@ export function RoadRulesGuide({ lang }: { lang: Lang }) {
             ))}
           </nav>
         </div>
-        {/* Two-lane road: traffic keeps left, so eastbound uses the top lane and westbound the bottom */}
-        <div className={styles.heroRoad} aria-hidden="true">
-          <span className={`${styles.heroCar} ${styles.heroCarEast}`}>
-            <svg viewBox="0 0 64 32" width="64" height="32"><rect x="2" y="3" width="58" height="26" rx="8" fill="#f5b301" /><rect x="36" y="7" width="14" height="18" rx="3" fill="#0b1324" opacity=".75" /><rect x="10" y="7" width="9" height="18" rx="3" fill="#0b1324" opacity=".5" /><rect x="59" y="6" width="4" height="5" rx="1.5" fill="#fff7d1" /><rect x="59" y="21" width="4" height="5" rx="1.5" fill="#fff7d1" /></svg>
-          </span>
-          <span className={`${styles.heroCar} ${styles.heroCarWest}`}>
-            <svg viewBox="0 0 64 32" width="64" height="32"><rect x="4" y="3" width="58" height="26" rx="8" fill="#e5484d" /><rect x="14" y="7" width="14" height="18" rx="3" fill="#0b1324" opacity=".75" /><rect x="45" y="7" width="9" height="18" rx="3" fill="#0b1324" opacity=".5" /><rect x="1" y="6" width="4" height="5" rx="1.5" fill="#fff7d1" /><rect x="1" y="21" width="4" height="5" rx="1.5" fill="#fff7d1" /></svg>
-          </span>
-        </div>
       </section>
 
       {/* 1. Lights */}
       <section id="lights" className="section section--alt" aria-labelledby="h-lights">
         <div className="container">
           <h2 id="h-lights" className={styles.h2} data-num={digits(1, lang)}>{t(R.lightsTitle, lang)}</h2>
-          <div className={`card ${styles.box}`}>
-            <TrafficLight items={lights} hint={t(R.tapLight, lang)} playLabel={lang === "bn" ? "নিজে চলুক" : "Auto-play"} />
+          <div className={`card ${styles.sceneCard}`}>
+            <TrafficScene items={lights} hint={t(R.tapLight, lang)} lang={lang} />
           </div>
           <p className={styles.note}><Info aria-hidden="true" /> {t(R.lightsNote, lang)}</p>
         </div>

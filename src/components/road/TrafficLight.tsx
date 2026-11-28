@@ -17,23 +17,17 @@ const ORDER: Light[] = ["red", "yellow", "green"];
 const NEXT: Record<Light, Light> = { red: "green", green: "yellow", yellow: "red" };
 const DURATION: Record<Light, number> = { red: 4000, green: 4000, yellow: 1800 };
 
-/** Cycles on its own while on screen; tapping a lamp stops it on that light. */
+/** Cycles on its own; tapping a lamp holds that light. */
 export function TrafficLight({ items, hint, playLabel }: Props) {
   const [on, setOn] = useState<Light>("red");
   const [auto, setAuto] = useState(true);
-  const [visible, setVisible] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setAuto(false); return; }
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.4 });
-    io.observe(el);
-    return () => io.disconnect();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) setAuto(false);
   }, []);
 
-  const running = auto && visible;
+  const running = auto;
   useEffect(() => {
     if (!running) return;
     const id = setTimeout(() => setOn((l) => NEXT[l]), DURATION[on]);
