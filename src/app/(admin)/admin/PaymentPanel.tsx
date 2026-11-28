@@ -1,22 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MessageCircle } from "lucide-react";
+import { BellRing, Mail, MessageCircle } from "lucide-react";
 import { finalPrice, site } from "@/config/site";
 import styles from "./admin.module.css";
 import { bn, money, tk, waNumber, type Enrollment } from "./shared";
 
 type Saved = { fee: number | null; discount: number; paid: number };
-type Props = { e: Enrollment; onSaved: (s: Saved) => void; toast: (t: string, k?: "ok" | "err") => void };
+type Reminded = { reminderAt: string; reminderCount: number };
+type Props = { e: Enrollment; onSaved: (s: Saved) => void; onReminded?: (r: Reminded) => void; toast: (t: string, k?: "ok" | "err") => void };
+
+const ago = (iso: string) => {
+  const h = Math.floor((Date.now() - new Date(iso).getTime()) / 3_600_000);
+  return h < 1 ? "এইমাত্র" : h < 24 ? `${bn(h)} ঘণ্টা আগে` : `${bn(Math.floor(h / 24))} দিন আগে`;
+};
 
 const str = (n?: number | null) => (n ? String(n) : "");
 
 /** Three numbers — fee, discount, paid — and one save. */
-export function PaymentPanel({ e, onSaved, toast }: Props) {
+export function PaymentPanel({ e, onSaved, onReminded, toast }: Props) {
   const [fee, setFee] = useState(str(e.fee));
   const [disc, setDisc] = useState(str(e.discount));
   const [paid, setPaid] = useState(str(e.paid));
   const [busy, setBusy] = useState(false);
+  const [arm, setArm] = useState(false);       // first tap arms, second tap sends
+  const [sending, setSending] = useState(false);
+  useEffect(() => { if (!arm) return; const t = setTimeout(() => setArm(false), 4000); return () => clearTimeout(t); }, [arm]);
 
   useEffect(() => { setFee(str(e.fee)); setDisc(str(e.discount)); setPaid(str(e.paid)); }, [e._id, e.fee, e.discount, e.paid]);
 
@@ -57,6 +66,28 @@ export function PaymentPanel({ e, onSaved, toast }: Props) {
     `ধন্যবাদ — ${site.name.bn}`,
   ].filter(Boolean).join("\n"))}`;
 
+  const waRemind = `https://wa.me/${waNumber(e.phone)}?text=${encodeURIComponent([
+    `আসসালামু আলাইকুম ${e.name},`,
+    "আশা করি ভালো আছেন। আপনার ড্রাইভিং প্রশিক্ষণ সুন্দরভাবে এগিয়ে চলছে — আপনাকে পেয়ে আমরা আনন্দিত।",
+    `প্রতিটি ক্লাসে গাড়ির জ্বালানি, রক্ষণাবেক্ষণ ও প্রশিক্ষকের খরচ থাকে, তাই সুবিধামতো সময়ে যত দ্রুত সম্ভব বাকি ${tk(saved.due)} পরিশোধ করলে আমরা কৃতজ্ঞ থাকব।`,
+    "কোনো অসুবিধা থাকলে জানাবেন, একসাথে সমাধান করে নেব। ইতিমধ্যে দিয়ে থাকলে অনেক ধন্যবাদ! 🤝",
+    `— ${site.name.bn}`,
+  ].join("\n\n"))}`;
+
+  async function remindEmail() {
+    if (!arm) { setArm(true); return; }
+    setArm(false); setSending(true);
+    try {
+      const r = await fetch("/api/admin/reminders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: e._id }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error);
+      onReminded?.({ reminderAt: String(d.reminderAt), reminderCount: Number(d.reminderCount) || 1 });
+      toast("ইমেইল পাঠানো হয়েছে ✓");
+    } catch (err) {
+      toast(err instanceof Error && err.message ? err.message : "পাঠানো যায়নি", "err");
+    } finally { setSending(false); }
+  }
+
   return (
     <div className={styles.payBox}>
       <div className={styles.payHero} data-state={heroState}>
@@ -89,6 +120,26 @@ export function PaymentPanel({ e, onSaved, toast }: Props) {
         {extra > 0 && <button type="button" className={`${styles.chip} ${styles.chipStrong}`} onClick={() => setPaid(String(m.net))}>ঠিক {tk(m.net)} করুন</button>}
         {m.paid > 0 && m.net > 0 && m.paid >= m.net && <button type="button" className={styles.chip} onClick={() => setPaid(String(Math.round(m.net / 2)))}>অর্ধেক ({tk(Math.round(m.net / 2))})</button>}
       </div>
+
+      {/* gentle reminder — only when money is still owed (saved figures) */}
+      {saved.state === "due" && (
+        <div className={styles.remind}>
+          <div className={styles.remindHead}>
+            <BellRing size={16} />
+            <span>মনে করিয়ে দিন</span>
+            <small>{e.reminderAt ? `শেষ ইমেইল ${ago(e.reminderAt)}${e.reminderCount && e.reminderCount > 1 ? ` · মোট ${bn(e.reminderCount)} বার` : ""}` : "বিনয়ী, সম্মানজনক ভাষায়"}</small>
+          </div>
+          <div className={styles.remindBtns}>
+            <button type="button" className={`${styles.remindBtn} ${arm ? styles.remindArm : ""}`} onClick={remindEmail}
+              disabled={!e.email || sending} title={e.email ? e.email : "এই স্টুডেন্টের ইমেইল নেই"}>
+              <Mail size={16} /> {sending ? "পাঠানো হচ্ছে…" : !e.email ? "ইমেইল নেই" : arm ? "নিশ্চিত? আবার চাপুন" : "ইমেইল পাঠান"}
+            </button>
+            <a className={`${styles.remindBtn} ${styles.remindWa}`} href={waRemind} target="_blank" rel="noreferrer">
+              <MessageCircle size={16} /> WhatsApp
+            </a>
+          </div>
+        </div>
+      )}
 
       <div className={styles.noteFoot}>
         <a className={styles.payReceipt} href={receipt} target="_blank" rel="noreferrer"><MessageCircle size={14} /> রসিদ</a>

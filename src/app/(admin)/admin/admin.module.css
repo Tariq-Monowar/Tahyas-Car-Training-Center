@@ -1866,3 +1866,24 @@ button.kpi:hover { transform: translateY(-2px); border-color: var(--border-stron
 .durOn small { color: var(--text-2); }
 .durHint { font-size: 0.74rem; color: var(--faint); }
 .trainSave { width: 100%; height: 48px; justify-content: center; font-size: 0.95rem; }
+
+/* ── Fee reminder ─────────────────────────────────────────────────────── */
+.remind { display: grid; gap: 0.6rem; padding: 0.8rem; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--amber) 45%, var(--border)); background: color-mix(in srgb, var(--amber) 6%, transparent); }
+.remindHead { display: flex; align-items: center; gap: 0.45rem; color: var(--amber); font-weight: 700; font-size: 0.88rem; }
+.remindHead small { margin-left: auto; font-weight: 500; font-size: 0.74rem; color: var(--muted); text-align: right; }
+.remindBtns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.remindBtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; height: 44px; border-radius: 11px;
+  border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font: inherit; font-size: 0.88rem; font-weight: 700;
+  text-decoration: none; cursor: pointer; transition: background 0.15s, border-color 0.15s;
+}
+.remindBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+.remindArm { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+.remindWa { color: var(--wa); border-color: color-mix(in srgb, var(--wa) 40%, var(--border)); background: var(--wa-soft); }
+.bulkRemind {
+  display: flex; align-items: center; justify-content: center; gap: 0.45rem; width: calc(100% - 2.5rem); margin: 0.6rem 1.25rem 0.75rem;
+  height: 44px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--amber) 50%, var(--border));
+  background: var(--amber-soft); color: var(--amber); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+}
+.bulkRemind:disabled { cursor: progress; opacity: 0.85; }
+@media (max-width: 760px) { .bulkRemind { width: calc(100% - 1.7rem); margin: 0 0.85rem 0.75rem; } }

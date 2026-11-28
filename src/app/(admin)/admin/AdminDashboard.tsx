@@ -5,7 +5,7 @@ import {
   LogOut, Sun, Moon, RefreshCw, Search, Download, X, Phone, Mail, MessageCircle, Copy,
   Trash2, CircleCheck, CircleX, Clock, Users, CalendarDays, ChevronDown,
   ExternalLink, StickyNote, SlidersHorizontal, RotateCcw, Inbox, Check, Eye, UserPlus, Award, GraduationCap,
-  Wallet, CircleAlert, BadgePercent, Globe, Info, ArrowLeft, FileCheck2,
+  Wallet, CircleAlert, BadgePercent, Globe, Info, BellRing, ArrowLeft, FileCheck2,
 } from "lucide-react";
 import styles from "./admin.module.css";
 import AddStudentModal from "./AddStudentModal";
@@ -115,6 +115,8 @@ export default function AdminDashboard() {
   const [noteDraft, setNoteDraft] = useState("");
   const [savingNote, setSavingNote] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<string[] | null>(null);
+  const [bulkAsk, setBulkAsk] = useState(false);
+  const [bulkRun, setBulkRun] = useState<{ done: number; total: number } | null>(null);
   const [showAdd, setShowAdd] = useState(false);
   const [showCustomCert, setShowCustomCert] = useState(false);
   const [certFor, setCertFor] = useState<string | null>(null);
@@ -431,6 +433,29 @@ export default function AdminDashboard() {
   const page = useSidePage(!!active, closeDrawer);
   const proofUrl = active && typeof window !== "undefined" ? `${location.origin}/enroll/confirm/${active._id}` : "";
 
+  /* ── Bulk fee reminders: one small request per student, one at a time ── */
+  const REMIND_GAP = 12 * 3_600_000;
+  const remindable = items.filter((e) => e.email && e.status !== "cancelled" && money(e).state === "due"
+    && !(e.reminderAt && Date.now() - new Date(e.reminderAt).getTime() < REMIND_GAP));
+  async function runBulkRemind() {
+    const list = remindable;
+    setBulkAsk(false); setBulkRun({ done: 0, total: list.length });
+    let ok = 0;
+    for (const [i, e] of list.entries()) {
+      try {
+        const r = await fetch("/api/admin/reminders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: e._id }) });
+        if (r.ok) {
+          const d = await r.json();
+          ok++;
+          setItems((prev) => prev.map((x) => (x._id === e._id ? { ...x, reminderAt: String(d.reminderAt), reminderCount: Number(d.reminderCount) || 1 } : x)));
+        }
+      } catch {}
+      setBulkRun({ done: i + 1, total: list.length });
+    }
+    setBulkRun(null);
+    toast(ok === list.length ? `${bn(ok)} জনকে ইমেইল পাঠানো হয়েছে ✓` : `${bn(ok)}/${bn(list.length)} জনকে পাঠানো গেছে`, ok === list.length ? "ok" : "err");
+  }
+
   /* ── Render ── */
   const statCards: { key: Status | "all"; label: string; value: number; icon: React.ReactNode; tone: string }[] = [
     { key: "all", label: "মোট আবেদন", value: counts.total, icon: <Users size={16} />, tone: styles.toneBlue },
@@ -557,6 +582,14 @@ export default function AdminDashboard() {
             {finance.dueCount > 0 && <b className={styles.dueCount}>{bn(finance.dueCount)} জন</b>}
             <i className={styles.dueKnob} />
           </button>
+
+          {/* remind everyone who owes (shown with the "who owes" filter) */}
+          {pay === "due" && (remindable.length > 0 || bulkRun) && (
+            <button type="button" className={styles.bulkRemind} onClick={() => setBulkAsk(true)} disabled={!!bulkRun}>
+              <BellRing size={16} />
+              {bulkRun ? `পাঠানো হচ্ছে… ${bn(bulkRun.done)}/${bn(bulkRun.total)}` : `সবাইকে বিনীত রিমাইন্ডার ইমেইল (${bn(remindable.length)} জন)`}
+            </button>
+          )}
 
           {/* payment quick filter — wider screens */}
           <div className={styles.payFilter} role="group" aria-label="পেমেন্ট ফিল্টার">
@@ -802,7 +835,8 @@ export default function AdminDashboard() {
                 ))}
               </div>
 
-              {dTab === "pay" && <PaymentPanel e={active} onSaved={(s) => onPaymentSaved(active._id, s)} toast={toast} />}
+              {dTab === "pay" && <PaymentPanel e={active} onSaved={(s) => onPaymentSaved(active._id, s)} toast={toast}
+                onReminded={(r) => setItems((prev) => prev.map((x) => (x._id === active._id ? { ...x, ...r } : x)))} />}
 
               {dTab === "train" && <div className={styles.trainBox}>
                 <TrainingCell e={active} wide />
@@ -918,6 +952,21 @@ export default function AdminDashboard() {
               <button className={styles.dangerBtn} onClick={() => setConfirmDelete([active._id])}><Trash2 size={14} /> মুছুন</button>
             </div>
           </aside>
+        </div>
+      )}
+
+      {/* ── Bulk reminder confirm ── */}
+      {bulkAsk && (
+        <div className={`${styles.overlay} ${styles.overlayCenter}`} onClick={() => setBulkAsk(false)}>
+          <div className={styles.modal} onClick={(e) => e.stopPropagation()} role="alertdialog">
+            <div className={styles.modalIcon} style={{ color: "var(--amber)", background: "var(--amber-soft)" }}><BellRing size={22} /></div>
+            <h3>{bn(remindable.length)} জনকে রিমাইন্ডার পাঠাবেন?</h3>
+            <p>প্রত্যেককে সম্মানজনক ভাষায় তার নিজের বাকি টাকার হিসাবসহ একটি ইমেইল যাবে। যাদের গত ১২ ঘণ্টায় পাঠানো হয়েছে বা ইমেইল নেই, তারা বাদ থাকবে।</p>
+            <div className={styles.modalBtns}>
+              <button className={styles.ghostBtn} onClick={() => setBulkAsk(false)}>বাতিল</button>
+              <button className={styles.primaryBtn} onClick={runBulkRemind} autoFocus>হ্যাঁ, পাঠান</button>
+            </div>
+          </div>
         </div>
       )}
 

@@ -28,6 +28,9 @@ export interface IEnrollment {
   discount?: number;
   /** Total received so far (taka). */
   paid?: number;
+  /** Last fee-reminder email (and how many were sent). */
+  reminderAt?: Date | null;
+  reminderCount?: number;
   source?: string;
   ip?: string;
   userAgent?: string;
@@ -64,6 +67,8 @@ const EnrollmentSchema = new Schema<IEnrollment>(
     fee:         { type: Number, default: null, min: 0 },
     discount:    { type: Number, default: 0, min: 0 },
     paid:        { type: Number, default: 0, min: 0 },
+    reminderAt:  { type: Date, default: null },
+    reminderCount: { type: Number, default: 0 },
     source:      { type: String, default: "web" }, // "web" | "admin"
     ip:          { type: String, default: "" },
     userAgent:   { type: String, default: "" },

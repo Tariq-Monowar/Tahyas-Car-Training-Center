@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import mongoose from "mongoose";
 
 const STATUSES = ["pending", "confirmed", "cancelled"] as const;
-const LIST_FIELDS = "name phone email course age gender message adminNote status trainingStart trainingEnd certificate fee discount paid source createdAt";
+const LIST_FIELDS = "name phone email course age gender message adminNote status trainingStart trainingEnd certificate fee discount paid reminderAt reminderCount source createdAt";
 
 /** Money still owed: fee − discount − paid (old rows may lack discount/paid). */
 const DUE_EXPR = { $subtract: ["$fee", { $add: [{ $ifNull: ["$discount", 0] }, { $ifNull: ["$paid", 0] }] }] };

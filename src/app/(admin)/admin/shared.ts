@@ -28,6 +28,8 @@ export interface Enrollment {
   fee?: number | null;
   discount?: number;
   paid?: number;
+  reminderAt?: string | null;
+  reminderCount?: number;
   source?: string;
   createdAt: string;
 }

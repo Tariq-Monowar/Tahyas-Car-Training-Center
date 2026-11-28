@@ -690,3 +690,10 @@
 .shareSheet [data-kind="instagram"] span { color: #e1306c; }
 .shareSheet [data-kind="whatsapp"] span { color: #25d366; }
 .shareHint { max-width: 22rem; margin: 0; padding: 0.55rem 0.8rem; border-radius: 10px; background: var(--accent-soft, rgba(255,197,49,0.12)); color: var(--heading); font-size: 0.82rem; text-align: center; }
+
+/* Phones: the 4 sign types in a 2×2 grid — nothing hidden off-screen */
+@media (max-width: 899px) {
+  .signTabList { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; overflow: visible; margin-inline: 0; padding: 0.25rem 0 0.75rem; }
+  .signTabList button { width: 100%; min-width: 0; justify-content: flex-start; border-radius: 14px; padding: 0.55rem 0.6rem; white-space: normal; text-align: left; line-height: 1.25; }
+  .signTabList button small { margin-left: auto; }
+}
