@@ -541,8 +541,8 @@ export default function AdminDashboard() {
                   <button className={styles.searchClear} onClick={() => setSearch("")} aria-label="মুছুন"><X size={14} /></button>
                 ) : <kbd className={styles.kbd}>/</kbd>}
               </div>
-              <button className={`${styles.ghostBtn} ${showFilters ? styles.ghostBtnOn : ""}`} onClick={() => setShowFilters((v) => !v)}>
-                <SlidersHorizontal size={15} /> ফিল্টার
+              <button className={`${styles.ghostBtn} ${styles.filterBtn} ${showFilters ? styles.ghostBtnOn : ""}`} onClick={() => setShowFilters((v) => !v)} aria-label="আরও ফিল্টার">
+                <SlidersHorizontal size={15} /> <span className={styles.filterLabel}>ফিল্টার</span>
                 {activeFilterCount > 0 && <span className={styles.filterDot}>{bn(activeFilterCount)}</span>}
               </button>
             </div>

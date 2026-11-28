@@ -1769,3 +1769,36 @@ button.kpi:hover { transform: translateY(-2px); border-color: var(--border-stron
 .headStatus .statusPill { height: 30px; padding: 0 0.6rem 0 0.75rem; font-size: 0.8rem; }
 
 @media (max-width: 1200px) { .personPhone { display: none; } }
+
+/* ══ Phones: list filters fit the screen — nothing cut off, no sideways scrolling ══ */
+@media (max-width: 760px) {
+  .cardHead { gap: 0.55rem; }
+  .toolbar { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 46px; gap: 0.45rem; }
+  .searchBox { width: auto; min-width: 0; height: 46px; }
+  .search { font-size: 16px; } /* 16px = iPhone won't zoom on focus */
+  .kbd { display: none; }
+  .filterBtn { position: relative; width: 46px; height: 46px !important; padding: 0 !important; justify-content: center; }
+  .filterLabel { display: none; }
+  .filterBtn .filterDot { position: absolute; top: -5px; right: -5px; }
+
+  /* status: 4 equal boxes, name on top, number below */
+  .tabs {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3rem;
+    padding: 0 0.85rem 0.6rem; border-bottom: 0; overflow: visible;
+  }
+  .tab {
+    flex-direction: column; justify-content: center; gap: 0.15rem; min-width: 0; min-height: 52px; padding: 0.35rem 0.2rem;
+    border: 1px solid var(--border); border-radius: 11px; background: var(--bg-sunken); font-size: 0.78rem;
+  }
+  .tabOn { border-color: var(--accent); background: var(--accent-soft); }
+  .tabCount { padding: 0; background: transparent !important; font-size: 0.95rem; font-weight: 800; color: var(--text); }
+
+  /* payment: 2 × 2 grid of clear buttons */
+  .payFilter {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; overflow: visible;
+    padding: 0 0.85rem 0.75rem;
+  }
+  .payFilterIcon { display: none; }
+  .pf { justify-content: center; height: 42px; min-width: 0; font-size: 0.84rem; border-radius: 11px; }
+}
+@media (max-width: 370px) { .tab { font-size: 0.7rem; } .pf { font-size: 0.78rem; } }
