@@ -221,17 +221,36 @@
 /* ── Quiz rounds, badges, timer ─────────────────────────────────────── */
 .quiz { position: relative; overflow: hidden; }
 .quizLevels { display: grid; gap: 0.5rem; width: 100%; max-width: 24rem; margin: 0.25rem 0 0.5rem; text-align: left; }
-.quizLevels li {
-  display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0.8rem;
-  border-radius: 0.9rem; border: 1px solid var(--border); background: var(--bg);
+.quizLevels button {
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.8rem; text-align: left;
+  border-radius: 0.9rem; border: 1px solid var(--border); background: var(--bg); color: inherit;
+  font: inherit; cursor: pointer; transition: border-color 0.2s, transform 0.15s, background-color 0.2s;
 }
-.quizLevels li[data-done] { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
-.quizLevels li span { display: grid; gap: 0.1rem; }
+.quizLevels button:hover { border-color: var(--accent); }
+.quizLevels button:active { transform: scale(0.98); }
+.quizLevels button[data-done] { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.quizLevels button[data-next] { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
+.quizLevels button > span:nth-child(2) { display: grid; gap: 0.1rem; flex: 1; }
+.quizGo { font-size: 1.4rem; line-height: 1; color: var(--text-muted); }
+.quizPickHint { font-size: 0.85rem; margin-top: -0.25rem; }
+.quizLink {
+  border: 0; background: none; padding: 0.4rem 0.6rem; cursor: pointer;
+  color: var(--text-muted); font: inherit; font-size: 0.88rem; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.quizLink:hover { color: var(--heading); }
+.quizConfirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.88rem; color: var(--heading); }
+.quizConfirm button {
+  min-height: 36px; padding: 0.25rem 0.9rem; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 700;
+  border: 1px solid var(--border); background: var(--bg); color: var(--heading);
+}
+.quizConfirm button:first-of-type { background: #ef4444; border-color: #ef4444; color: #fff; }
 .quizLevels b { font-size: 0.92rem; color: var(--heading); }
 .quizLevels small { font-size: 0.8rem; color: var(--text-muted); }
 .medalLocked { opacity: 0.55; }
 
 .quizRound {
+  border: 0; font: inherit; font-size: inherit; cursor: pointer;
   padding: 0.15rem 0.6rem; border-radius: 999px; font-weight: 700;
   background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-ink);
 }
@@ -426,7 +445,10 @@
 
 .copBubble {
   position: absolute; z-index: 4; top: 6px; left: max(6px, calc(var(--cx) - 224px));
-  margin: 0; padding: 0.3rem 0.75rem; border-radius: 12px; white-space: nowrap;
+  margin: 0; padding: 0.3rem 0.75rem; border-radius: 12px;
+  /* never reaches the signal head (which starts at --cx − 74px) */
+  max-width: calc(var(--cx) - 84px - max(6px, calc(var(--cx) - 224px)));
+  width: max-content; text-align: center; line-height: 1.35;
   background: #fff; color: #0b1324; font-weight: 700; font-size: 0.82rem;
   box-shadow: 0 6px 16px rgb(0 0 0 / 0.25);
   animation: bubbleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -553,3 +575,22 @@
   background: var(--c); transform-origin: left; animation: lightTimer linear forwards;
 }
 @media (prefers-reduced-motion: reduce) { .legendTimer { display: none; } }
+
+/* refuse a bribe: head shakes no, palm pushes the note away */
+.copNote { opacity: 0; }
+.cop[data-mood="refuse"] .copNote { animation: noteBack 2.4s ease-in-out forwards; }
+.cop[data-mood="refuse"] .copArmR { animation: pushAway 0.4s ease-in-out infinite alternate; }
+.cop[data-mood="refuse"] .copHead { animation: headNo 0.32s ease-in-out infinite alternate; }
+.cop[data-mood="refuse"] .copBrowL { transform: rotate(12deg); }
+.cop[data-mood="refuse"] .copBrowR { transform: rotate(-12deg); }
+.cop[data-mood="refuse"] .copMouthAngry { opacity: 1; }
+.cop[data-mood="refuse"] .copMouthSmile { opacity: 0; }
+@keyframes noteBack {
+  0% { opacity: 0; transform: translate(26px, 4px) rotate(10deg); }
+  18%, 45% { opacity: 1; transform: translate(0, 0) rotate(-4deg); }
+  80% { opacity: 1; transform: translate(34px, 6px) rotate(18deg); }
+  100% { opacity: 0; transform: translate(46px, 8px) rotate(24deg); }
+}
+@keyframes pushAway { from { transform: rotate(-82deg); } to { transform: rotate(-100deg); } }
+@keyframes headNo { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.copBubble[data-mood="refuse"] { background: #0b1324; color: #fde68a; }

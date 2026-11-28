@@ -5,7 +5,7 @@ import type { Lang } from "@/lib/i18n";
 import styles from "./Road.module.css";
 
 type Light = "red" | "yellow" | "green";
-type Mood = "stop" | "caution" | "go" | "angry" | "ticket" | "proud" | "dance" | "jump" | "spin" | "laugh" | "yawn" | "walk" | "salute" | "flex";
+type Mood = "stop" | "caution" | "go" | "angry" | "ticket" | "refuse" | "proud" | "dance" | "jump" | "spin" | "laugh" | "yawn" | "walk" | "salute" | "flex";
 type Kind = "car" | "bus" | "cng" | "rickshaw";
 type Vehicle = { kind: Kind; color: string };
 type Car = { s: number; v: number; L: number; k: number; el: SVGSVGElement | null; rogue?: boolean };
@@ -26,8 +26,8 @@ const WEST: Vehicle[] = [{ kind: "cng", color: "#16a34a" }, { kind: "car", color
 const newCar = (v: Vehicle): Car => ({ s: 0, v: 0, ...SPEC[v.kind], el: null });
 
 const SAY = {
-  bn: { stop: "থামুন!", caution: "সাবধান!", go: "এগিয়ে যান!", red: "এই! লাল বাতি দেখেননি?", ticket: "জরিমানা লিখছি…", proud: "শাবাশ! সবাই নিয়ম মানছে", spam: "আরে! কাজ করতে দিন!", dance: "♪ লা লা লা", jump: "হুপ!", spin: "দেখুন কেমন ঘুরি!", laugh: "হা হা হা!", yawn: "আহ্‌… ঘুম পাচ্ছে", walk: "টহল দিচ্ছি…", salute: "স্যালুট!", flex: "দেখুন কত শক্তি!", cop: "ট্রাফিক পুলিশ — চাপ দিয়ে দেখুন", soundOn: "শব্দ বন্ধ করুন", soundOff: "বাঁশির শব্দ চালু করুন" },
-  en: { stop: "Stop!", caution: "Careful!", go: "Go ahead!", red: "Hey! Didn't you see the red light?", ticket: "Writing a fine…", proud: "Well done, everyone stopped!", spam: "Oi! Let me work!", dance: "♪ la la la", jump: "Hup!", spin: "Watch me spin!", laugh: "Ha ha ha!", yawn: "Yawn… so sleepy", walk: "On patrol…", salute: "Salute!", flex: "Look at these muscles!", cop: "Traffic police — tap him", soundOn: "Turn sound off", soundOff: "Turn whistle sound on" },
+  bn: { stop: "থামুন!", caution: "সাবধান!", go: "এগিয়ে যান!", red: "এই! লাল বাতি দেখেননি?", ticket: "জরিমানা লিখছি…", refuse: "ঘুষ নয়! জরিমানা রসিদে দিন", proud: "শাবাশ! সবাই নিয়ম মানছে", spam: "আরে! কাজ করতে দিন!", dance: "♪ লা লা লা", jump: "হুপ!", spin: "দেখুন কেমন ঘুরি!", laugh: "হা হা হা!", yawn: "আহ্‌… ঘুম পাচ্ছে", walk: "টহল দিচ্ছি…", salute: "স্যালুট!", flex: "দেখুন কত শক্তি!", cop: "ট্রাফিক পুলিশ — চাপ দিয়ে দেখুন", soundOn: "শব্দ বন্ধ করুন", soundOff: "বাঁশির শব্দ চালু করুন" },
+  en: { stop: "Stop!", caution: "Careful!", go: "Go ahead!", red: "Hey! Didn't you see the red light?", ticket: "Writing a fine…", refuse: "No bribes! Pay the fine with a receipt.", proud: "Well done, everyone stopped!", spam: "Oi! Let me work!", dance: "♪ la la la", jump: "Hup!", spin: "Watch me spin!", laugh: "Ha ha ha!", yawn: "Yawn… so sleepy", walk: "On patrol…", salute: "Salute!", flex: "Look at these muscles!", cop: "Traffic police — tap him", soundOn: "Turn sound off", soundOff: "Turn whistle sound on" },
 };
 
 /** Top-down vehicles, drawn facing right; westbound ones are mirrored. */
@@ -156,6 +156,10 @@ function Cop() {
           <rect x="26.5" y="19.5" width="27" height="4.2" fill="#0b1324" />
           <ellipse cx="41" cy="24" rx="15" ry="2.8" fill="#0b1324" />
           <circle cx="40" cy="14.5" r="3" fill="#f5b301" />
+        </g>
+        <g className={styles.copNote}>
+          <rect x="60" y="64" width="19" height="11" rx="1.5" fill="#86efac" stroke="#15803d" strokeWidth="1" />
+          <text x="69.5" y="72.5" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14532d">৳</text>
         </g>
         <g className={styles.copSteam}>
           <circle cx="28" cy="10" r="3.5" fill="#cbd5e1" /><circle cx="52" cy="10" r="3.5" fill="#cbd5e1" />
@@ -323,7 +327,11 @@ export function TrafficScene({ items, hint, lang }: Props) {
           lastAngry.current = performance.now();
           act("angry", SAY[lang].red, 1800);
           if (soundRef.current) whistle(750);
-          chainTimer.current = window.setTimeout(() => act("ticket", SAY[lang].ticket, 2200), 1800);
+          chainTimer.current = window.setTimeout(() => {
+            act("ticket", SAY[lang].ticket, 2200);
+            // Sometimes the driver tries to slip him money — he refuses
+            if (Math.random() < 0.5) chainTimer.current = window.setTimeout(() => act("refuse", SAY[lang].refuse, 2600), 2200);
+          }, 1800);
         }
         c.el?.classList.toggle(styles.braking, dv < -4 * dt * 60 || (c.v < 3 && room < 40));
       });

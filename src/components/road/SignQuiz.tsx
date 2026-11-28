@@ -31,6 +31,8 @@ const T = {
     earned: "নতুন ব্যাজ পেয়েছেন!", perfect: "একটিও ভুল নেই — অসাধারণ!",
     master: "আপনি সব রাউন্ড পার করেছেন। সাইনগুলো এখন আপনার মুখস্থ।",
     badges: ["শিক্ষানবিশ চালক", "দক্ষ চালক", "রোড মাস্টার"], yourBadges: "আপনার ব্যাজ",
+    pick: "যেকোনো রাউন্ড বেছে নিন", menu: "রাউন্ড বদলান", reset: "শুরু থেকে",
+    resetAsk: "সব ব্যাজ মুছে শুরু থেকে খেলবেন?", yes: "হ্যাঁ, মুছুন", no: "না",
   },
   en: {
     title: "Test yourself", start: "Start", startAt: (r: string) => `Start round ${r}`,
@@ -44,6 +46,8 @@ const T = {
     earned: "New badge unlocked!", perfect: "Not a single mistake — brilliant!",
     master: "You've cleared every round. You know your signs.",
     badges: ["Learner Driver", "Skilled Driver", "Road Master"], yourBadges: "Your badges",
+    pick: "Pick any round", menu: "Change round", reset: "Start over",
+    resetAsk: "Clear all badges and start over?", yes: "Yes, clear", no: "No",
   },
 };
 
@@ -116,6 +120,12 @@ export function SignQuiz({ items, lang }: { items: Item[]; lang: Lang }) {
   const [left, setLeft] = useState(0);
   const [newBadge, setNewBadge] = useState(false);
   const recent = useRef<Set<SignKind>>(new Set());
+  const [confirmReset, setConfirmReset] = useState(false);
+  const menu = () => { setQs(null); setPicked(null); setConfirmReset(false); };
+  const resetAll = () => {
+    try { localStorage.removeItem(STORE); } catch {}
+    setBadges([]); recent.current = new Set(); setConfirmReset(false); setQs(null);
+  };
 
   useEffect(() => setBadges(readBadges()), []);
 
@@ -180,17 +190,28 @@ export function SignQuiz({ items, lang }: { items: Item[]; lang: Lang }) {
             {items.slice(0, 3).map((x, i) => <span key={x.kind} style={{ "--i": i } as React.CSSProperties}><RoadSign kind={x.kind} label="" size={56} /></span>)}
           </div>
           <h3>{t.title}</h3>
-          <ol className={styles.quizLevels}>
+          <p className={styles.quizPickHint}>{t.pick}</p>
+          <div className={styles.quizLevels}>
             {([1, 2, 3] as Level[]).map((lv) => (
-              <li key={lv} data-done={badges.includes(lv) || undefined}>
+              <button key={lv} type="button" data-done={badges.includes(lv) || undefined} data-next={lv === nextLevel || undefined} onClick={() => start(lv)}>
                 <Medal level={lv} locked={!badges.includes(lv)} size={26} />
                 <span><b>{t.round(digits(lv, lang))} · {t.badges[lv - 1]}</b><small>{t.levels[lv - 1]}</small></span>
-              </li>
+                <span className={styles.quizGo} aria-hidden="true">›</span>
+              </button>
             ))}
-          </ol>
+          </div>
           <button type="button" className={styles.quizPrimary} onClick={() => start(nextLevel)}>
             {nextLevel === 1 ? t.start : t.startAt(digits(nextLevel, lang))}
           </button>
+          {badges.length > 0 && (confirmReset ? (
+            <div className={styles.quizConfirm}>
+              <span>{t.resetAsk}</span>
+              <button type="button" onClick={resetAll}>{t.yes}</button>
+              <button type="button" onClick={() => setConfirmReset(false)}>{t.no}</button>
+            </div>
+          ) : (
+            <button type="button" className={styles.quizLink} onClick={() => setConfirmReset(true)}>↺ {t.reset}</button>
+          ))}
         </div>
       </div>
     );
@@ -224,6 +245,7 @@ export function SignQuiz({ items, lang }: { items: Item[]; lang: Lang }) {
               {passed ? t.again : t.retry}
             </button>
           </div>
+          <button type="button" className={styles.quizLink} onClick={menu}>{t.menu}</button>
           {shelf}
         </div>
       </div>
@@ -238,7 +260,7 @@ export function SignQuiz({ items, lang }: { items: Item[]; lang: Lang }) {
   return (
     <div className={styles.quiz} data-level={level}>
       <div className={styles.quizTop}>
-        <span className={styles.quizRound}>{t.round(digits(level, lang))}</span>
+        <button type="button" className={styles.quizRound} onClick={menu} title={t.menu} aria-label={t.menu}>← {t.round(digits(level, lang))}</button>
         <span>{t.q(digits(idx + 1, lang), digits(qs.length, lang))}</span>
         <span className={styles.quizDots} aria-hidden="true">
           {qs.map((_, i) => <i key={i} data-state={i < idx ? "done" : i === idx ? "now" : undefined} />)}
