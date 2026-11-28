@@ -1,4 +1,4 @@
-import { model, models, Schema } from "mongoose";
+import mongoose, { model, models, Schema } from "mongoose";
 
 /** Issued certificate. `code` is a random unique id (also used in the certificate number). */
 export interface ICertificate {
@@ -76,4 +76,9 @@ EnrollmentSchema.index({ status: 1, _id: -1 });
 // Public verify page looks certificates up by code.
 EnrollmentSchema.index({ "certificate.code": 1 }, { unique: true, partialFilterExpression: { "certificate.code": { $type: "string" } } });
 
-export const Enrollment = models.Enrollment ?? model<IEnrollment>("Enrollment", EnrollmentSchema);
+// A model cached from before a schema change would silently drop new fields (fee/discount/paid)
+// on save. Rebuild it whenever the cached one is missing a path this schema has.
+const cached = models.Enrollment;
+if (cached && Object.keys(EnrollmentSchema.paths).some((p) => !cached.schema.path(p))) mongoose.deleteModel("Enrollment");
+
+export const Enrollment = (mongoose.models.Enrollment as mongoose.Model<IEnrollment> | undefined) ?? model<IEnrollment>("Enrollment", EnrollmentSchema);

@@ -31,7 +31,12 @@ export async function PATCH(req: Request) {
 
   await connectDB();
   const set = { fee, discount: fee === null ? 0 : discount, paid };
-  const r = await Enrollment.updateOne({ _id: b.id }, { $set: set });
-  if (r.matchedCount === 0) return bad("আবেদন পাওয়া যায়নি");
-  return NextResponse.json(set);
+  // Return what is really stored, so the panel never shows a save that didn't happen
+  const doc = await Enrollment.findOneAndUpdate({ _id: b.id }, { $set: set }, { new: true, projection: "fee discount paid" })
+    .lean<{ fee?: number | null; discount?: number; paid?: number }>();
+  if (!doc) return bad("আবেদন পাওয়া যায়নি");
+  const saved = { fee: doc.fee ?? null, discount: doc.discount ?? 0, paid: doc.paid ?? 0 };
+  if (saved.fee !== set.fee || saved.discount !== set.discount || saved.paid !== set.paid)
+    return NextResponse.json({ error: "ডাটাবেসে সংরক্ষণ হয়নি — আবার চেষ্টা করুন" }, { status: 500 });
+  return NextResponse.json(saved);
 }
