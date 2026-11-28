@@ -245,37 +245,45 @@ export function MobileMenu({ items, menuLabel, className, lang }: MenuProps) {
  */
 export function AdminSwitch({ label, className }: { label: string; className: string }) {
   const [on, setOn] = useState(false);
-  const [tip, setTip] = useState(false);
+  const [tip, setTip] = useState(true);
+  const [hover, setHover] = useState(false);
+  const first = useRef(true);
+  const wrap = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     try {
       const flag = document.cookie.split("; ").includes("tahyas_is_admin=1");
       if (!flag) localStorage.removeItem("tahyas-admin");
       const yes = flag && localStorage.getItem("tahyas-admin") === "1";
       setOn(yes);
-      setTip(yes); // shown on every visit, so the admin never forgets visitors can't see this button
     } catch {}
   }, []);
+  // shown on every visit, then hides by itself — no button to press
+  // stays while the pointer is on the button or the note; hovering the button brings it back
   useEffect(() => {
-    if (!tip) return;
-    const t = setTimeout(() => setTip(false), 8000); // fades away by itself
+    if (!on) return;
+    if (hover) { setTip(true); first.current = false; return; }
+    const t = setTimeout(() => { setTip(false); first.current = false; }, first.current ? 6000 : 1500);
     return () => clearTimeout(t);
-  }, [tip]);
+  }, [on, hover]);
+  // a click/tap anywhere else closes it at once
+  useEffect(() => {
+    if (!on || !tip) return;
+    const away = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) { setTip(false); setHover(false); first.current = false; } };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [on, tip]);
   if (!on) return null;
-  const hide = () => setTip(false);
   return (
-    <span className={styles.adminWrap}>
+    <span ref={wrap} className={styles.adminWrap} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
       <a href="/admin" className={`${className} ${styles.admin}`} aria-label={label}
         title="অ্যাডমিন প্যানেলে যান — এই বোতাম শুধু আপনি দেখছেন">
         <LayoutDashboard aria-hidden="true" />
         <span>{label}</span>
       </a>
-      {tip && (
-        <span className={styles.adminTip} role="note">
-          <b>এই বোতামটি শুধু আপনি দেখছেন</b>
-          আপনি অ্যাডমিন হিসেবে লগইন আছেন, তাই এখান থেকে এক চাপে অ্যাডমিন প্যানেলে যেতে পারবেন। সাধারণ ভিজিটর বা ছাত্ররা এটি কখনো দেখবে না।
-          <button type="button" onClick={hide}>বুঝেছি</button>
-        </span>
-      )}
+      <span className={styles.adminTip} role="note" data-hide={!tip || undefined}>
+        <b>এই বোতামটি শুধু আপনি দেখছেন</b>
+        আপনি অ্যাডমিন হিসেবে লগইন আছেন, তাই এখান থেকে এক চাপে অ্যাডমিন প্যানেলে যেতে পারবেন। সাধারণ ভিজিটর বা ছাত্ররা এটি কখনো দেখবে না।
+      </span>
     </span>
   );
 }
