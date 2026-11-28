@@ -2,14 +2,13 @@
 .intro {
   position: relative; overflow: hidden;
   margin-top: calc(var(--header-h) * -1);
-  padding: calc(var(--header-h) + var(--space-7)) 0 var(--space-8);
+  padding: calc(var(--header-h) + var(--space-7)) 0 0;
   background: var(--navy-900);
 }
 .intro::before {
   content: ""; position: absolute; inset: 0;
   background:
-    radial-gradient(ellipse at 80% 50%, color-mix(in srgb, var(--trust) 18%, transparent) 0%, transparent 55%),
-    radial-gradient(ellipse at 10% 100%, rgb(255 197 49 / 0.08) 0%, transparent 50%);
+    radial-gradient(ellipse at 85% 10%, rgb(255 197 49 / 0.07) 0%, transparent 55%);
   pointer-events: none;
 }
 .crumbs {
@@ -36,7 +35,7 @@
 .toc a:hover { background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.25); color: #fff; }
 .toc a span {
   display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%;
-  background: var(--trust); color: #fff; font-size: 0.8rem; font-weight: 700; flex: none;
+  background: var(--amber-400); color: var(--navy-900); font-size: 0.8rem; font-weight: 700; flex: none;
 }
 
 /* ── Section headings ─────────────────────────────────────── */
@@ -47,7 +46,7 @@
 .h2::before {
   content: attr(data-num); display: grid; place-items: center; flex: none;
   width: 2.25rem; height: 2.25rem; border-radius: 0.6rem; font-size: 1rem; font-weight: 700;
-  background: color-mix(in srgb, var(--trust) 15%, transparent); color: var(--trust);
+  background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-ink);
 }
 .sub { color: var(--text-muted); font-size: var(--step-0); margin-bottom: var(--space-5); max-width: 60ch; padding-left: 3rem; }
 .box { padding: var(--space-5); }
@@ -83,7 +82,7 @@
 @media (min-width: 900px) { .laneGrid { grid-template-columns: 1.1fr 0.9fr; } }
 .list { display: grid; gap: var(--space-3); padding-left: 3rem; }
 .list li { display: flex; gap: 0.65rem; align-items: flex-start; }
-.list svg { flex: none; width: 1.2rem; height: 1.2rem; margin-top: 0.3rem; color: var(--trust); }
+.list svg { flex: none; width: 1.2rem; height: 1.2rem; margin-top: 0.3rem; color: var(--accent-ink); }
 
 /* ── Markings ─────────────────────────────────────────────── */
 .markings { display: grid; gap: var(--space-4); }
@@ -139,8 +138,8 @@
 }
 .lawNum {
   display: grid; place-items: center; flex: none; width: 2.1rem; height: 2.1rem; border-radius: 0.55rem;
-  background: color-mix(in srgb, var(--trust) 15%, transparent);
-  color: var(--trust); font-weight: 700; font-size: 0.9rem; margin-top: 0.1rem;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent-ink); font-weight: 700; font-size: 0.9rem; margin-top: 0.1rem;
 }
 
 /* ── CTA ──────────────────────────────────────────────────── */
@@ -151,8 +150,48 @@
 }
 .cta::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse at 90% 50%, color-mix(in srgb, var(--trust) 20%, transparent), transparent 60%);
+  background: linear-gradient(90deg, transparent 55%, rgb(255 197 49 / 0.08));
 }
 @media (min-width: 900px) { .cta { grid-template-columns: 1fr auto; } }
 .cta h2 { color: #fff; font-size: var(--step-3); position: relative; }
 .cta p { margin-top: var(--space-2); color: rgb(255 255 255 / 0.6); position: relative; }
+
+/* ── Hero road: traffic keeps left — eastbound on top, westbound below ─── */
+.heroRoad {
+  position: relative; container-type: inline-size;
+  height: 84px; margin-top: var(--space-7);
+  background: #3a404d;
+  border-top: 4px solid #e9ecef; border-bottom: 4px solid #e9ecef;
+  overflow: hidden;
+}
+.heroRoad::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px;
+  background: repeating-linear-gradient(90deg, #ffd43b 0 30px, transparent 30px 54px);
+}
+.heroCar { position: absolute; left: 0; display: block; will-change: transform; }
+.heroCar svg { display: block; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.35)); }
+.heroCarEast { top: 5px; animation: driveEast 7s linear infinite; }
+.heroCarWest { bottom: 5px; animation: driveWest 9.5s linear infinite; animation-delay: -3s; }
+@keyframes driveEast { from { transform: translateX(-80px); } to { transform: translateX(calc(100cqw + 16px)); } }
+@keyframes driveWest { from { transform: translateX(calc(100cqw + 16px)); } to { transform: translateX(-80px); } }
+
+/* ── Police: each card acts out its signal ─────────────────────────── */
+.policeIconWrap { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent-ink); }
+.policeNum { color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.policeIconWrap svg { transform-origin: 50% 90%; }
+.policeIconWrap[data-gesture="0"] svg { animation: gestureUp 2.2s ease-in-out infinite; }
+.policeIconWrap[data-gesture="1"] svg { animation: gesturePush 2s ease-in-out infinite; }
+.policeIconWrap[data-gesture="2"] svg { animation: gestureCome 1.6s ease-in-out infinite; }
+@keyframes gestureUp { 0%, 100% { transform: translateY(6px); } 40%, 70% { transform: translateY(-6px); } }
+@keyframes gesturePush { 0%, 100% { transform: scale(0.9); } 45%, 65% { transform: scale(1.18); } }
+@keyframes gestureCome { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+
+/* TOC chips lift a little */
+.toc a { transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s; }
+@media (hover: hover) { .toc a:hover { transform: translateY(-2px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .heroCar, .policeIconWrap svg { animation: none !important; }
+  .heroCarEast { transform: translateX(12cqw); }
+  .heroCarWest { transform: translateX(62cqw); }
+}

@@ -3,7 +3,10 @@ import { roadRules as R } from "@/content/roadRules";
 import { digits, homePath, t, type Lang } from "@/lib/i18n";
 import { LaneDiagram } from "@/components/road/LaneDiagram";
 import { Marking } from "@/components/road/Marking";
+import { RoadProgress } from "@/components/road/RoadProgress";
 import { RoadSign } from "@/components/road/Signs";
+import { SignQuiz } from "@/components/road/SignQuiz";
+import { SwingList } from "@/components/road/SwingList";
 import { TrafficLight } from "@/components/road/TrafficLight";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import road from "@/components/road/Road.module.css";
@@ -23,10 +26,13 @@ export function RoadRulesGuide({ lang }: { lang: Lang }) {
     { id: "markings", label: R.markingsTitle },
     { id: "police", label: R.policeTitle },
     { id: "law", label: R.lawTitle },
+    { id: "quiz", label: { bn: "নিজেকে যাচাই", en: "Quick quiz" } },
   ];
+  const quizItems = R.groups.flatMap((g) => g.signs.map((s) => ({ kind: s.kind, name: t(s.name, lang) })));
 
   return (
     <>
+      <RoadProgress />
       <section className={styles.intro} aria-labelledby="rr-page-title">
         <div className="container">
           <nav aria-label="breadcrumb" className={styles.crumbs}>
@@ -43,6 +49,15 @@ export function RoadRulesGuide({ lang }: { lang: Lang }) {
             ))}
           </nav>
         </div>
+        {/* Two-lane road: traffic keeps left, so eastbound uses the top lane and westbound the bottom */}
+        <div className={styles.heroRoad} aria-hidden="true">
+          <span className={`${styles.heroCar} ${styles.heroCarEast}`}>
+            <svg viewBox="0 0 64 32" width="64" height="32"><rect x="2" y="3" width="58" height="26" rx="8" fill="#f5b301" /><rect x="36" y="7" width="14" height="18" rx="3" fill="#0b1324" opacity=".75" /><rect x="10" y="7" width="9" height="18" rx="3" fill="#0b1324" opacity=".5" /><rect x="59" y="6" width="4" height="5" rx="1.5" fill="#fff7d1" /><rect x="59" y="21" width="4" height="5" rx="1.5" fill="#fff7d1" /></svg>
+          </span>
+          <span className={`${styles.heroCar} ${styles.heroCarWest}`}>
+            <svg viewBox="0 0 64 32" width="64" height="32"><rect x="4" y="3" width="58" height="26" rx="8" fill="#e5484d" /><rect x="14" y="7" width="14" height="18" rx="3" fill="#0b1324" opacity=".75" /><rect x="45" y="7" width="9" height="18" rx="3" fill="#0b1324" opacity=".5" /><rect x="1" y="6" width="4" height="5" rx="1.5" fill="#fff7d1" /><rect x="1" y="21" width="4" height="5" rx="1.5" fill="#fff7d1" /></svg>
+          </span>
+        </div>
       </section>
 
       {/* 1. Lights */}
@@ -50,7 +65,7 @@ export function RoadRulesGuide({ lang }: { lang: Lang }) {
         <div className="container">
           <h2 id="h-lights" className={styles.h2} data-num={digits(1, lang)}>{t(R.lightsTitle, lang)}</h2>
           <div className={`card ${styles.box}`}>
-            <TrafficLight items={lights} hint={t(R.tapLight, lang)} />
+            <TrafficLight items={lights} hint={t(R.tapLight, lang)} playLabel={lang === "bn" ? "নিজে চলুক" : "Auto-play"} />
           </div>
           <p className={styles.note}><Info aria-hidden="true" /> {t(R.lightsNote, lang)}</p>
         </div>
@@ -67,15 +82,15 @@ export function RoadRulesGuide({ lang }: { lang: Lang }) {
                 <h3>{t(g.name, lang)}</h3>
                 <p>{t(g.hint, lang)}</p>
               </div>
-              <ul className={styles.signs}>
-                {g.signs.map((s) => (
-                  <li key={s.kind} className={road.signCard}>
+              <SwingList className={styles.signs}>
+                {g.signs.map((s, i) => (
+                  <li key={s.kind} className={road.signCard} data-reveal style={{ "--i": Math.min(i, 6) } as React.CSSProperties}>
                     <RoadSign kind={s.kind} label={t(s.name, lang)} size={76} />
                     <span className={road.signName}>{t(s.name, lang)}</span>
                     <span className={road.signMeaning}>{t(s.meaning, lang)}</span>
                   </li>
                 ))}
-              </ul>
+              </SwingList>
             </div>
           ))}
         </div>
@@ -128,10 +143,10 @@ export function RoadRulesGuide({ lang }: { lang: Lang }) {
               const headline = dash !== -1 ? full.slice(0, dash).trim() : full;
               const detail   = dash !== -1 ? full.slice(dash + 1).trim() : "";
               return (
-                <li key={p.en} className={styles.policeCard}>
+                <li key={p.en} className={styles.policeCard} data-reveal style={{ "--i": i } as React.CSSProperties}>
                   <div className={styles.policeTop}>
                     <span className={styles.policeNum}>{digits(i + 1, lang)}</span>
-                    <span className={styles.policeIconWrap}><Hand aria-hidden="true" /></span>
+                    <span className={styles.policeIconWrap} data-gesture={i}><Hand aria-hidden="true" /></span>
                   </div>
                   <div className={styles.policeBody}>
                     <strong>{headline}</strong>
@@ -152,10 +167,19 @@ export function RoadRulesGuide({ lang }: { lang: Lang }) {
           <p className={styles.sub}>{t(R.lawLead, lang)}</p>
           <ol className={styles.laws}>
             {R.laws.map((l, i) => (
-              <li key={l.en} className="card"><span className={styles.lawNum}>{digits(i + 1, lang)}</span> <span>{t(l, lang)}</span></li>
+              <li key={l.en} className="card" data-reveal style={{ "--i": Math.min(i, 5) } as React.CSSProperties}><span className={styles.lawNum}>{digits(i + 1, lang)}</span> <span>{t(l, lang)}</span></li>
             ))}
           </ol>
           <p className={styles.note}><Scale aria-hidden="true" /> {t(R.lawNote, lang)}</p>
+        </div>
+      </section>
+
+      {/* 7. Quiz */}
+      <section id="quiz" className="section section--alt" aria-labelledby="h-quiz">
+        <div className="container">
+          <h2 id="h-quiz" className={styles.h2} data-num={digits(7, lang)}>{lang === "bn" ? "নিজেকে যাচাই করুন" : "Test yourself"}</h2>
+          <p className={styles.sub}>{lang === "bn" ? "সাইনগুলো কতটা মনে আছে? খেলার ছলে দেখে নিন।" : "How well do you know the signs? Find out in a quick game."}</p>
+          <SignQuiz items={quizItems} lang={lang} />
 
           <div className={styles.cta}>
             <div>
