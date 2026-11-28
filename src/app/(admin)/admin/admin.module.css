@@ -1879,16 +1879,22 @@ button.kpi:hover { transform: translateY(-2px); border-color: var(--border-stron
 }
 .remindBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 .remindArm { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
-.bulkRemind {
-  display: flex; align-items: center; justify-content: center; gap: 0.45rem; width: calc(100% - 2.5rem); margin: 0.6rem 1.25rem 0.75rem;
-  height: 44px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--amber) 50%, var(--border));
-  background: var(--amber-soft); color: var(--amber); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+.bulkRemind { position: relative; color: var(--amber) !important; border-color: color-mix(in srgb, var(--amber) 50%, var(--border)) !important; background: var(--amber-soft) !important; }
+.bulkCount { min-width: 18px; height: 18px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 999px; background: var(--amber); color: #1a1205; font-size: 0.7rem; font-weight: 800; }
+@media (max-width: 760px) {
+  .toolbar:has(.bulkRemind) { grid-template-columns: minmax(0, 1fr) 46px 46px; }
+  .bulkRemind { width: 46px; height: 46px !important; padding: 0 !important; justify-content: center; }
+  .bulkRemind .bulkCount { position: absolute; top: -5px; right: -5px; }
 }
-.bulkRemind:disabled { cursor: progress; opacity: 0.85; }
-@media (max-width: 760px) { .bulkRemind { width: calc(100% - 1.7rem); margin: 0 0.85rem 0.75rem; } }
 .remindLast { margin: 0; font-size: 0.82rem; color: var(--text-2); }
 .remindLast b { color: var(--text); }
 .remindToday { display: grid; gap: 0.6rem; margin: 0; padding: 0.7rem 0.75rem; border-radius: 10px; background: var(--green-soft); color: var(--text-2); font-size: 0.82rem; line-height: 1.55; }
 .remindToday b { color: var(--green); }
 .remindToday p { margin: 0; }
 .remindAsk { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+
+/* filter change: old list stays, softly faded, until the new one arrives — no blink */
+.card { transition: opacity 0.18s ease; }
+.cardSwitching { opacity: 0.55; }
+.kpi:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kpi { -webkit-tap-highlight-color: transparent; }

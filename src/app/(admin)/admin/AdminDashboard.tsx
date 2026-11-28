@@ -24,7 +24,8 @@ import {
 type DateRange = "all" | "today" | "7d" | "30d" | "custom";
 type SortKey = "newest" | "oldest";
 type Training = "all" | "ongoing" | "upcoming" | "ended" | "unset" | "certified";
-type Pay = "all" | "due" | "paid" | "nofee";
+type Pay = "all" | "due" | "paid" | "nofee" | "some" | "disc";
+type View = "all" | "pending" | "confirmed" | "collected" | "due" | "discount";
 type Theme = "light" | "dark";
 type DTab = "pay" | "train" | "cert" | "info";
 
@@ -83,6 +84,7 @@ export default function AdminDashboard() {
   const [finance, setFinance] = useState<Finance>({ collected: 0, due: 0, discount: 0, contracted: 0, dueCount: 0 });
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [switching, setSwitching] = useState(false); // filter changed, new list on its way (old one stays, faded)
   const [refreshing, setRefreshing] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [loadError, setLoadError] = useState("");
@@ -189,7 +191,7 @@ export default function AdminDashboard() {
     const withMeta = !cursor && needMeta.current;
     if (withMeta) p.set("meta", "1");
 
-    if (cursor) setLoadingMore(true);
+    if (cursor) setLoadingMore(true); else setSwitching(true);
     try {
       const r = await fetch(`/api/admin/enrollments?${p}`, { cache: "no-store" });
       if (r.status === 401) { router.replace("/admin/login"); return; }
@@ -211,7 +213,7 @@ export default function AdminDashboard() {
     } catch {
       if (seq === reqSeq.current) setLoadError("ডেটা লোড করা যায়নি। আবার চেষ্টা করুন।");
     } finally {
-      if (seq === reqSeq.current) { setLoading(false); setRefreshing(false); setLoadingMore(false); }
+      if (seq === reqSeq.current) { setLoading(false); setRefreshing(false); setLoadingMore(false); setSwitching(false); }
     }
   }, [buildParams, router]);
 
@@ -460,12 +462,32 @@ export default function AdminDashboard() {
   }
 
 
-  /* ── Render ── */
-  const statCards: { key: Status | "all"; label: string; value: number; icon: React.ReactNode; tone: string }[] = [
-    { key: "all", label: "মোট আবেদন", value: counts.total, icon: <Users size={16} />, tone: styles.toneBlue },
-    { key: "pending", label: "অপেক্ষমান", value: counts.pending, icon: <Clock size={16} />, tone: styles.toneAmber },
-    { key: "confirmed", label: "নিশ্চিত", value: counts.confirmed, icon: <CircleCheck size={16} />, tone: styles.toneBlue },
+  /* ── KPI cards = one set of tabs: each picks a list, tapping the active one goes back to "all" ── */
+  const view: View =
+    pay === "due" ? "due" : pay === "some" ? "collected" : pay === "disc" ? "discount"
+    : pay === "all" && status === "pending" ? "pending" : pay === "all" && status === "confirmed" ? "confirmed" : "all";
+  const listRef = useRef<HTMLElement>(null);
+  function pickView(v: View) {
+    const next: View = v === view && v !== "all" ? "all" : v;
+    const map: Record<View, [Status | "all", Pay]> = {
+      all: ["all", "all"], pending: ["pending", "all"], confirmed: ["confirmed", "all"],
+      collected: ["all", "some"], due: ["all", "due"], discount: ["all", "disc"],
+    };
+    setStatus(map[next][0]); setPay(map[next][1]);
+    // phones: glide down to the list so the change is visible
+    if (window.matchMedia("(max-width: 760px)").matches) listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  const pctOf = finance.contracted ? Math.round((finance.collected / Math.max(1, finance.contracted - finance.discount)) * 100) : 0;
+  const kpis: { view: View; label: string; value: React.ReactNode; sub: string; icon: React.ReactNode; tone: string; money?: boolean }[] = [
+    { view: "all", label: "মোট আবেদন", value: bn(counts.total), sub: `বাতিল ${bn(counts.cancelled)}`, icon: <Users size={16} />, tone: styles.toneBlue },
+    { view: "pending", label: "অপেক্ষমান", value: bn(counts.pending), sub: "উত্তরের অপেক্ষায়", icon: <Clock size={16} />, tone: styles.toneAmber },
+    { view: "confirmed", label: "নিশ্চিত", value: bn(counts.confirmed), sub: "ভর্তি নিশ্চিত", icon: <CircleCheck size={16} />, tone: styles.toneBlue },
+    { view: "collected", label: "আদায় হয়েছে", value: <Money n={finance.collected} />, sub: finance.contracted ? `চুক্তির ${bn(pctOf)}%` : "চুক্তি যোগ করলে দেখাবে", icon: <Wallet size={16} />, tone: styles.toneGreen, money: true },
+    { view: "due", label: "বাকি আছে", value: <Money n={finance.due} />, sub: finance.dueCount ? `${bn(finance.dueCount)} জনের কাছে` : "কারও বাকি নেই", icon: <CircleAlert size={16} />, tone: styles.toneRed, money: true },
+    { view: "discount", label: "মোট ছাড়", value: <Money n={finance.discount} />, sub: `চুক্তি ${tk(finance.contracted)}`, icon: <BadgePercent size={16} />, tone: styles.toneAmber, money: true },
   ];
+
+  /* ── Render ── */
 
   return (
     <div className={styles.layout}>
@@ -525,40 +547,21 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* ── KPIs: applications + money, one row ── */}
-        <div className={styles.kpiRow}>
-          {statCards.map((c) => (
-            <button key={c.key} type="button" className={`${styles.kpi} ${c.tone} ${status === c.key ? styles.kpiOn : ""}`}
-              onClick={() => setStatus(c.key)} aria-pressed={status === c.key}>
-              <span className={styles.kpiIcon}>{c.icon}</span>
-              <span className={styles.kpiLabel}>{c.label}</span>
-              <b className={styles.kpiNum}>{loading ? <span className={styles.skelNum} /> : bn(c.value)}</b>
-              <small className={styles.kpiSub}>{c.key === "all" ? `বাতিল ${bn(counts.cancelled)}` : c.key === "pending" ? "উত্তরের অপেক্ষায়" : "ভর্তি নিশ্চিত"}</small>
+        {/* ── KPIs: six cards that work like one set of tabs ── */}
+        <div className={styles.kpiRow} role="tablist" aria-label="তালিকা বাছাই">
+          {kpis.map((k) => (
+            <button key={k.view} type="button" role="tab" aria-selected={view === k.view}
+              className={`${styles.kpi} ${k.tone} ${view === k.view ? styles.kpiOn : ""}`} onClick={() => pickView(k.view)}>
+              <span className={styles.kpiIcon}>{k.icon}</span>
+              <span className={styles.kpiLabel}>{k.label}</span>
+              <b className={`${styles.kpiNum} ${k.money ? styles.kpiMoney : ""}`}>{loading ? <span className={styles.skelNum} /> : k.value}</b>
+              <small className={styles.kpiSub}>{k.sub}</small>
             </button>
           ))}
-          <div className={`${styles.kpi} ${styles.toneGreen}`}>
-            <span className={styles.kpiIcon}><Wallet size={16} /></span>
-            <span className={styles.kpiLabel}>আদায় হয়েছে</span>
-            <b className={`${styles.kpiNum} ${styles.kpiMoney}`}>{loading ? <span className={styles.skelNum} /> : <Money n={finance.collected} />}</b>
-            <small className={styles.kpiSub}>{finance.contracted ? `চুক্তির ${bn(Math.round((finance.collected / Math.max(1, finance.contracted - finance.discount)) * 100))}%` : "চুক্তি যোগ করলে দেখাবে"}</small>
-          </div>
-          <button type="button" className={`${styles.kpi} ${styles.toneRed} ${pay === "due" ? styles.kpiOn : ""}`}
-            onClick={() => setPay(pay === "due" ? "all" : "due")} aria-pressed={pay === "due"}>
-            <span className={styles.kpiIcon}><CircleAlert size={16} /></span>
-            <span className={styles.kpiLabel}>বাকি আছে</span>
-            <b className={`${styles.kpiNum} ${styles.kpiMoney}`}>{loading ? <span className={styles.skelNum} /> : <Money n={finance.due} />}</b>
-            <small className={styles.kpiSub}>{finance.dueCount ? `${bn(finance.dueCount)} জনের কাছে` : "কারও বাকি নেই"}</small>
-          </button>
-          <div className={`${styles.kpi} ${styles.toneAmber}`}>
-            <span className={styles.kpiIcon}><BadgePercent size={16} /></span>
-            <span className={styles.kpiLabel}>মোট ছাড়</span>
-            <b className={`${styles.kpiNum} ${styles.kpiMoney}`}>{loading ? <span className={styles.skelNum} /> : <Money n={finance.discount} />}</b>
-            <small className={styles.kpiSub}>চুক্তি {tk(finance.contracted)}</small>
-          </div>
         </div>
 
         {/* ── Table card ── */}
-        <section className={styles.card}>
+        <section className={`${styles.card} ${switching && !loading ? styles.cardSwitching : ""}`} ref={listRef}>
           <div className={styles.cardHead}>
             <div className={styles.cardTitle}>
               স্টুডেন্ট ও আবেদন
@@ -576,6 +579,14 @@ export default function AdminDashboard() {
                 <SlidersHorizontal size={15} /> <span className={styles.filterLabel}>ফিল্টার</span>
                 {activeFilterCount > 0 && <span className={styles.filterDot}>{bn(activeFilterCount)}</span>}
               </button>
+              {/* remind everyone who owes — sits with the list tools, only in the "who owes" view */}
+              {pay === "due" && remindable.length > 0 && (
+                <button type="button" className={`${styles.ghostBtn} ${styles.bulkRemind}`} onClick={() => setBulkAsk(true)}
+                  title="সবাইকে বিনীত রিমাইন্ডার ইমেইল" aria-label={`সবাইকে রিমাইন্ডার ইমেইল (${bn(remindable.length)} জন)`}>
+                  <BellRing size={15} /> <span className={styles.filterLabel}>সবাইকে রিমাইন্ডার</span>
+                  <span className={styles.bulkCount}>{bn(remindable.length)}</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -586,14 +597,6 @@ export default function AdminDashboard() {
             {finance.dueCount > 0 && <b className={styles.dueCount}>{bn(finance.dueCount)} জন</b>}
             <i className={styles.dueKnob} />
           </button>
-
-          {/* remind everyone who owes (shown with the "who owes" filter) */}
-          {pay === "due" && remindable.length > 0 && (
-            <button type="button" className={styles.bulkRemind} onClick={() => setBulkAsk(true)}>
-              <BellRing size={16} />
-              {`সবাইকে বিনীত রিমাইন্ডার ইমেইল (${bn(remindable.length)} জন)`}
-            </button>
-          )}
 
           {/* payment quick filter — wider screens */}
           <div className={styles.payFilter} role="group" aria-label="পেমেন্ট ফিল্টার">
@@ -644,6 +647,8 @@ export default function AdminDashboard() {
                   <option value="due">বাকি আছে</option>
                   <option value="paid">সম্পূর্ণ পরিশোধিত</option>
                   <option value="nofee">চুক্তি ঠিক হয়নি</option>
+                  <option value="some">কিছু পরিশোধ করেছেন</option>
+                  <option value="disc">ছাড় পেয়েছেন</option>
                 </select>
               </label>
               <label className={styles.fGroup}>

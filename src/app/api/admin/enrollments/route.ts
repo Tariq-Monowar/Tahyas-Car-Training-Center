@@ -84,6 +84,8 @@ function buildFilter(p: URLSearchParams) {
   if (pay === "due") { filter.fee = { $gt: 0 }; filter.$expr = { $gt: [DUE_EXPR, 0] }; }
   else if (pay === "paid") { filter.fee = { $gt: 0 }; filter.$expr = { $lte: [DUE_EXPR, 0] }; }
   else if (pay === "nofee") filter.fee = { $in: [null, 0] };
+  else if (pay === "some") filter.paid = { $gt: 0 };                       // anyone who has paid something
+  else if (pay === "disc") { filter.fee = { $gt: 0 }; filter.discount = { $gt: 0 }; } // got a discount
 
   const q = p.get("q")?.trim().slice(0, 100);
   if (q) {
