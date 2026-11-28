@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { digits, type Lang } from "@/lib/i18n";
+import { QuizShare } from "./QuizShare";
 import { RoadSign, type SignKind } from "./Signs";
 import styles from "./Road.module.css";
 
@@ -246,6 +247,7 @@ export function SignQuiz({ items, lang }: { items: Item[]; lang: Lang }) {
             </button>
           </div>
           <button type="button" className={styles.quizLink} onClick={menu}>{t.menu}</button>
+          <QuizShare lang={lang} score={score} total={total} round={level} passed={passed} badgeName={t.badges[level - 1]} />
           {shelf}
         </div>
       </div>

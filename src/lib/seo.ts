@@ -152,7 +152,11 @@ export function licenseJsonLd(
 }
 
 /** Metadata for any extra guide page available at /<slug> (bn) and /en/<slug> (en). */
-export function pageMetadata(lang: Lang, slug: string, meta: { title: Record<Lang, string>; description: Record<Lang, string> }): Metadata {
+export function pageMetadata(
+  lang: Lang, slug: string, meta: { title: Record<Lang, string>; description: Record<Lang, string> },
+  /** Page-specific link preview, e.g. the road-rules quiz invite. */
+  image?: Record<Lang, string>,
+): Metadata {
   const bn = `/${slug}`;
   const en = `/en/${slug}`;
   const url = new URL(lang === "bn" ? bn : en, site.url).toString();
@@ -163,7 +167,8 @@ export function pageMetadata(lang: Lang, slug: string, meta: { title: Record<Lan
     openGraph: {
       type: "article", url, title: meta.title[lang], description: meta.description[lang],
       siteName: site.name[lang], locale: lang === "bn" ? "bn_BD" : "en_US",
-      images: [{ url: "/images/brand/og.jpg", width: 1200, height: 630, alt: site.name[lang] }],
+      images: [{ url: image?.[lang] ?? "/images/brand/og.jpg", width: 1200, height: 630, alt: site.name[lang] }],
     },
+    twitter: { card: "summary_large_image" },
   };
 }

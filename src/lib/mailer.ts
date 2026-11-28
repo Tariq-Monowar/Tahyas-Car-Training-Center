@@ -162,7 +162,9 @@ export async function sendEnrollmentEmails(data: {
   await Promise.all([
     transporter.sendMail({
       from: FROM,
-      to: process.env.NODE_MAILER_USER,
+      // The admin inbox (tahsantahsin123@gmail.com via ADMIN_EMAIL); the sending Gmail is only the fallback
+      to: process.env.ADMIN_EMAIL || process.env.NODE_MAILER_USER,
+      ...(data.email ? { replyTo: data.email } : {}),
       subject: `🆕 নতুন আবেদন — ${data.name} · ${data.course}`,
       html: adminHtml,
     }),

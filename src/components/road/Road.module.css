@@ -629,3 +629,38 @@
 @media (min-width: 1024px) { .signGrid { grid-template-columns: repeat(5, 1fr); } }
 .signGrid > li { animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(var(--i) * 40ms); }
 @media (prefers-reduced-motion: reduce) { .signPanel, .signGrid > li { animation: none; } }
+
+/* ── Share result ───────────────────────────────────────────────────── */
+.share {
+  display: grid; justify-items: center; gap: 0.75rem; width: 100%;
+  margin-top: 0.6rem; padding-top: 1rem; border-top: 1px solid var(--border);
+}
+.shareTitle { font-weight: 700; color: var(--heading) !important; }
+.sharePreview {
+  width: 180px; height: 180px; border-radius: 1rem; overflow: hidden;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.3), 0 0 0 1px var(--border);
+  animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.sharePreview img { display: block; width: 100%; height: 100%; }
+.shareLoading { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, var(--bg), var(--bg-alt), var(--bg)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.sharePrimary {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 46px; padding: 0.5rem 1.5rem;
+  border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 700;
+  background: var(--navy-900); color: #fff; box-shadow: 0 6px 16px rgb(0 0 0 / 0.25);
+}
+:global([data-theme="dark"]) .sharePrimary { background: #f8fafc; color: var(--navy-900); }
+.sharePrimary svg { width: 1.1rem; height: 1.1rem; }
+.shareRow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; width: 100%; max-width: 24rem; }
+.shareBtn {
+  display: grid; justify-items: center; gap: 0.3rem; padding: 0.6rem 0.2rem; border-radius: 0.9rem; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg); color: var(--heading); font: inherit; font-size: 0.75rem; font-weight: 600;
+  text-decoration: none; transition: transform 0.15s, border-color 0.2s;
+}
+.shareBtn:hover { border-color: var(--accent); }
+.shareBtn:active { transform: scale(0.95); }
+.shareBtn:disabled { opacity: 0.5; cursor: default; }
+.shareBtn svg { width: 20px; height: 20px; }
+.shareBtn[data-kind="facebook"] svg { color: #1877f2; }
+.shareBtn[data-kind="whatsapp"] svg { color: #25d366; }
+@media (prefers-reduced-motion: reduce) { .sharePreview, .shareLoading { animation: none; } }
