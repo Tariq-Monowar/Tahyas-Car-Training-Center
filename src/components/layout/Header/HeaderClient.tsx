@@ -252,11 +252,16 @@ export function AdminSwitch({ label, className }: { label: string; className: st
       if (!flag) localStorage.removeItem("tahyas-admin");
       const yes = flag && localStorage.getItem("tahyas-admin") === "1";
       setOn(yes);
-      setTip(yes && localStorage.getItem("tahyas-admin-tip") !== "1");
+      setTip(yes); // shown on every visit, so the admin never forgets visitors can't see this button
     } catch {}
   }, []);
+  useEffect(() => {
+    if (!tip) return;
+    const t = setTimeout(() => setTip(false), 8000); // fades away by itself
+    return () => clearTimeout(t);
+  }, [tip]);
   if (!on) return null;
-  const hide = () => { setTip(false); try { localStorage.setItem("tahyas-admin-tip", "1"); } catch {} };
+  const hide = () => setTip(false);
   return (
     <span className={styles.adminWrap}>
       <a href="/admin" className={`${className} ${styles.admin}`} aria-label={label}
