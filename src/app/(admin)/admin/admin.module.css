@@ -246,52 +246,11 @@
 }
 
 /* ── Count cards ─────────────────────────────────────────────────────── */
-.statsRow {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-
-.stat {
-  --tone: var(--blue);
-  --tone-soft: var(--blue-soft);
-  position: relative;
-  text-align: left;
-  padding: 1.1rem 1.2rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: var(--bg-elev);
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  overflow: hidden;
-  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
-}
-.stat::before {
-  content: "";
-  position: absolute; inset: 0 0 auto 0;
-  height: 3px;
-  background: var(--tone);
-  opacity: 0.85;
-}
-.stat:hover { transform: translateY(-2px); border-color: var(--border-strong); }
-.statActive { border-color: var(--tone); box-shadow: 0 0 0 3px var(--tone-soft); }
-.statActive:hover { border-color: var(--tone); }
-
+.kpi { --tone: var(--blue); --tone-soft: var(--blue-soft); }
 .toneBlue  { --tone: var(--blue);  --tone-soft: var(--blue-soft); }
 .toneAmber { --tone: var(--amber); --tone-soft: var(--amber-soft); }
 .toneGreen { --tone: var(--green); --tone-soft: var(--green-soft); }
-
-.statTop { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
-.statLabel { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
-.statIcon {
-  width: 34px; height: 34px;
-  display: grid; place-items: center;
-  border-radius: 9px;
-  background: var(--tone-soft);
-  color: var(--tone);
-}
-.statNum { font-size: 2rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; min-height: 2.2rem; }
+.toneRed   { --tone: var(--red);   --tone-soft: var(--red-soft); }
 
 /* ── Table card ──────────────────────────────────────────────────────── */
 .card {
@@ -858,9 +817,6 @@
   .brandSep, .brandLabel, .hideSm { display: none; }
   .main { padding: 1.1rem 1rem 4rem; }
   .pageTitle { font-size: 1.3rem; }
-  .statsRow { gap: 0.6rem; }
-  .stat { padding: 0.85rem; }
-  .statNum { font-size: 1.5rem; }
   .statIcon { display: none; }
 
   .cardHead { padding: 0.9rem 1rem 0.75rem; }
@@ -1297,12 +1253,8 @@
   .fab:active { transform: scale(0.96); }
 
   /* count cards: compact row of three */
-  .statsRow { gap: 0.5rem; margin-bottom: 0.9rem; }
-  .stat { padding: 0.75rem 0.8rem; border-radius: 12px; }
-  .stat:hover { transform: none; }
   .statTop { margin-bottom: 0.3rem; }
   .statLabel { font-size: 0.74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .statNum { font-size: 1.45rem; min-height: 0; }
 
   /* list header */
   .card { border-radius: 14px; }
@@ -1453,7 +1405,6 @@
 
 /* touch screens: no sticky hover states */
 @media (hover: none) {
-  .stat:hover, .primaryBtn:hover:not(:disabled) { transform: none; }
 }
 
 /* login page on phones */
@@ -1661,29 +1612,6 @@
 }
 
 
-/* ── Money: summary cards ─────────────────────────────────────────────── */
-.financeRow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: -0.25rem 0 1.25rem; }
-@media (max-width: 760px) { .financeRow { grid-template-columns: 1fr 1fr; gap: 0.6rem; } .financeRow > :first-child { grid-column: 1 / -1; } }
-.finCard {
-  --tone: var(--green); --tone-soft: var(--green-soft);
-  position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-areas: "icon label" "num num" "sub sub";
-  align-items: center; column-gap: 0.6rem; row-gap: 0.3rem; text-align: left;
-  padding: 1rem 1.15rem; border-radius: var(--radius); border: 1px solid var(--border);
-  background: linear-gradient(135deg, var(--tone-soft), transparent 70%), var(--bg-elev);
-  box-shadow: var(--shadow-sm); color: var(--text); font: inherit;
-  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
-}
-button.finCard { cursor: pointer; }
-button.finCard:hover { transform: translateY(-2px); border-color: var(--border-strong); }
-.finGreen { --tone: var(--green); --tone-soft: var(--green-soft); }
-.finRed { --tone: var(--red); --tone-soft: var(--red-soft); }
-.finAmber { --tone: var(--amber); --tone-soft: var(--amber-soft); }
-.finIcon { grid-area: icon; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: var(--tone-soft); color: var(--tone); }
-.finLabel { grid-area: label; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
-.finNum { grid-area: num; font-size: 1.65rem; font-weight: 800; letter-spacing: -0.01em; color: var(--tone); min-height: 2rem; }
-.finSub { grid-area: sub; font-size: 0.76rem; color: var(--faint); }
-@media (max-width: 760px) { .finNum { font-size: 1.3rem; } .finCard { padding: 0.85rem 0.9rem; } }
-
 /* ── Money: table cell ────────────────────────────────────────────────── */
 .payCell { --p: var(--amber); display: grid; gap: 0.25rem; min-width: 9rem; }
 .payCell[data-state="paid"] { --p: var(--green); }
@@ -1695,56 +1623,24 @@ button.finCard:hover { transform: translateY(-2px); border-color: var(--border-s
 .payCellState { font-size: 0.74rem; font-weight: 600; color: var(--p); white-space: nowrap; }
 
 /* ── Money: drawer panel ──────────────────────────────────────────────── */
-.payBox { display: grid; gap: 0.75rem; padding: 0.9rem; border-radius: 11px; border: 1px solid var(--border); background: var(--bg-sunken); }
+.payInputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.payBox .chips { margin: 0; }
+.payBox { display: grid; gap: 0.65rem; padding: 0.9rem; border-radius: 11px; border: 1px solid var(--border); background: var(--bg-sunken); }
 .payHero {
   --p: var(--amber); --p-soft: var(--amber-soft);
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: 0.85rem 1rem; border-radius: 10px; background: var(--p-soft); color: var(--p);
+  display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 1rem;
+  padding: 0.75rem 0.95rem; border-radius: 10px; background: var(--p-soft); color: var(--p);
 }
+.payHeroSub { grid-column: 1 / -1; font-size: 0.75rem; color: var(--muted); }
 .payHero[data-state="paid"] { --p: var(--green); --p-soft: var(--green-soft); }
 .payHero[data-state="nofee"] { --p: var(--muted); --p-soft: var(--bg-hover); }
-.payHero > div { display: grid; gap: 0.1rem; }
 .payHeroLabel { font-size: 0.8rem; font-weight: 700; }
-.payHeroNum { font-size: 1.7rem; font-weight: 800; line-height: 1.15; }
+.payHeroNum { font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
 .payBox > .payBar { --p: var(--amber); height: 7px; }
 .payHero[data-state="paid"] + .payBar { --p: var(--green); }
-.payGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin: 0; }
-@media (max-width: 420px) { .payGrid { grid-template-columns: 1fr 1fr; } }
-.payGrid > div { padding: 0.5rem 0.6rem; border-radius: 9px; background: var(--bg-elev); border: 1px solid var(--border); }
-.payGrid dt { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
-.payGrid dd { margin: 0.1rem 0 0; font-size: 0.92rem; font-weight: 800; color: var(--text); white-space: nowrap; }
-.payDisc { color: var(--amber) !important; }
-.payPaid { color: var(--green) !important; }
-.paySub { display: grid; gap: 0.55rem; padding-top: 0.75rem; border-top: 1px dashed var(--border); }
-.paySub .chips { margin: 0; }
-.paySubTitle { display: flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; font-weight: 700; color: var(--text-2); }
-.payHint { font-size: 0.8rem; color: var(--muted); }
-.payHint b { color: var(--text); }
-.payEditLink { justify-self: start; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
 .chipStrong { border-color: var(--accent) !important; color: var(--text) !important; background: var(--accent-soft) !important; }
-.payMethods { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.payMethods button {
-  min-height: 34px; padding: 0.25rem 0.75rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: 0.8rem; font-weight: 600;
-  border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-2); transition: border-color 0.15s, background-color 0.15s, color 0.15s;
-}
-.payMethods button[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
-.payAddBtn { justify-content: center; width: 100%; }
-.payList { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
-.payList li { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.6rem; border-radius: 9px; background: var(--bg-elev); border: 1px solid var(--border); }
-.payListMain { flex: 1; display: grid; min-width: 0; }
-.payListMain b { font-size: 0.92rem; color: var(--text); }
-.payListMain small { font-size: 0.74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.payMethodTag { flex: none; padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.7rem; font-weight: 700; background: var(--bg-hover); color: var(--text-2); }
-.payMethodTag[data-method="bkash"] { background: rgb(226 19 110 / 0.14); color: #e2136e; }
-.payMethodTag[data-method="nagad"] { background: rgb(247 148 29 / 0.16); color: #e8830c; }
-.payMethodTag[data-method="rocket"] { background: rgb(140 60 160 / 0.15); color: #a855f7; }
-.payMethodTag[data-method="cash"] { background: var(--green-soft); color: var(--green); }
-.payMethodTag[data-method="bank"] { background: var(--blue-soft); color: var(--blue); }
-.payConfirm { display: flex; gap: 0.3rem; }
-.payConfirm button { height: 28px; padding: 0 0.6rem; border-radius: 7px; cursor: pointer; font: inherit; font-size: 0.75rem; font-weight: 700; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); }
-.payConfirm button:first-child { border-color: var(--red); background: var(--red-soft); color: var(--red); }
 .payReceipt {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; height: 40px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; height: 36px; padding: 0 0.85rem; border-radius: 10px;
   border: 1px solid color-mix(in srgb, var(--wa) 45%, var(--border)); background: var(--wa-soft); color: var(--wa);
   font-size: 0.85rem; font-weight: 700; text-decoration: none;
 }
@@ -1761,3 +1657,35 @@ button.finCard:hover { transform: translateY(-2px); border-color: var(--border-s
 .certTextsBody { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; padding: 0 0.85rem 0.85rem; }
 .certTextsBody > .hint, .certTextWide { grid-column: 1 / -1; }
 .certTextsBody .ghostBtn { justify-content: center; }
+
+
+/* ── KPI strip: 6 compact cards in one row (swipe on phones) ─────────── */
+.kpiRow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+.kpi {
+  position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-areas: "icon label" "num num" "sub sub";
+  align-items: center; column-gap: 0.5rem; row-gap: 0.25rem; min-width: 0; text-align: left;
+  padding: 0.85rem 0.95rem 0.8rem; border-radius: 12px; border: 1px solid var(--border);
+  background: linear-gradient(160deg, var(--tone-soft), transparent 60%), var(--bg-elev);
+  box-shadow: var(--shadow-sm); color: var(--text); font: inherit; overflow: hidden;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.kpi::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--tone); opacity: 0.8; }
+button.kpi { cursor: pointer; }
+button.kpi:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+.kpiOn { border-color: var(--tone) !important; box-shadow: 0 0 0 3px var(--tone-soft); }
+.kpiIcon { grid-area: icon; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: var(--tone-soft); color: var(--tone); }
+.kpiLabel { grid-area: label; min-width: 0; font-size: 0.8rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpiNum { grid-area: num; font-size: 1.6rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; min-height: 1.9rem; white-space: nowrap; }
+.kpiMoney { color: var(--tone); font-size: 1.35rem; }
+.kpiSub { grid-area: sub; font-size: 0.72rem; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1100px) and (min-width: 761px) { .kpiRow { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) {
+  .kpiRow {
+    display: flex; gap: 0.6rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: -1rem; padding: 0.15rem 1rem 0.4rem;
+  }
+  .kpiRow::-webkit-scrollbar { display: none; }
+  .kpi { flex: 0 0 9.5rem; scroll-snap-align: start; }
+}
+.chipMinus { color: var(--red) !important; border-color: color-mix(in srgb, var(--red) 35%, var(--border)) !important; }
+.payHero[data-state="extra"] { --p: var(--blue, #60a5fa); --p-soft: color-mix(in srgb, var(--blue, #60a5fa) 14%, transparent); }

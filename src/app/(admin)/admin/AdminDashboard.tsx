@@ -16,7 +16,7 @@ import StatusMenu from "./StatusMenu";
 import { PaymentPanel } from "./PaymentPanel";
 import {
   STATUS_LABEL, GENDER_LABEL, DAY, bn, waNumber, dayStr, addDays, fmtDay, trainingInfo, money, tk,
-  type Status, type Enrollment, type Certificate, type Finance, type Payment,
+  type Status, type Enrollment, type Certificate, type Finance,
 } from "./shared";
 
 /* ── Types & constants ─────────────────────────────────────────────────── */
@@ -367,8 +367,8 @@ export default function AdminDashboard() {
     toast(`${e.name} যোগ হয়েছে`);
   }
 
-  /** Apply a saved fee/payment change to the row and the money totals (no reload). */
-  function onPaymentSaved(id: string, s: { fee: number | null; discount: number; paid: number; payments: Payment[] }) {
+  /** Apply a saved fee/payment change to the row and the money totals (no reload, no extra request). */
+  function onPaymentSaved(id: string, s: { fee: number | null; discount: number; paid: number }) {
     const before = items.find((e) => e._id === id);
     if (!before) return;
     const after = { ...before, ...s };
@@ -425,9 +425,9 @@ export default function AdminDashboard() {
 
   /* ── Render ── */
   const statCards: { key: Status | "all"; label: string; value: number; icon: React.ReactNode; tone: string }[] = [
-    { key: "all", label: "মোট আবেদন", value: counts.total, icon: <Users size={18} />, tone: styles.toneBlue },
-    { key: "pending", label: "অপেক্ষমান", value: counts.pending, icon: <Clock size={18} />, tone: styles.toneAmber },
-    { key: "confirmed", label: "নিশ্চিত", value: counts.confirmed, icon: <CircleCheck size={18} />, tone: styles.toneGreen },
+    { key: "all", label: "মোট আবেদন", value: counts.total, icon: <Users size={16} />, tone: styles.toneBlue },
+    { key: "pending", label: "অপেক্ষমান", value: counts.pending, icon: <Clock size={16} />, tone: styles.toneAmber },
+    { key: "confirmed", label: "নিশ্চিত", value: counts.confirmed, icon: <CircleCheck size={16} />, tone: styles.toneBlue },
   ];
 
   return (
@@ -484,40 +484,35 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* ── Stats ── */}
-        <div className={styles.statsRow}>
+        {/* ── KPIs: applications + money, one row ── */}
+        <div className={styles.kpiRow}>
           {statCards.map((c) => (
-            <button key={c.key} className={`${styles.stat} ${c.tone} ${status === c.key ? styles.statActive : ""}`}
+            <button key={c.key} type="button" className={`${styles.kpi} ${c.tone} ${status === c.key ? styles.kpiOn : ""}`}
               onClick={() => setStatus(c.key)} aria-pressed={status === c.key}>
-              <div className={styles.statTop}>
-                <span className={styles.statLabel}>{c.label}</span>
-                <span className={styles.statIcon}>{c.icon}</span>
-              </div>
-              <div className={styles.statNum}>{loading ? <span className={styles.skelNum} /> : bn(c.value)}</div>
+              <span className={styles.kpiIcon}>{c.icon}</span>
+              <span className={styles.kpiLabel}>{c.label}</span>
+              <b className={styles.kpiNum}>{loading ? <span className={styles.skelNum} /> : bn(c.value)}</b>
+              <small className={styles.kpiSub}>{c.key === "all" ? `বাতিল ${bn(counts.cancelled)}` : c.key === "pending" ? "উত্তরের অপেক্ষায়" : "ভর্তি নিশ্চিত"}</small>
             </button>
           ))}
-        </div>
-
-        {/* ── Money ── */}
-        <div className={styles.financeRow}>
-          <div className={`${styles.finCard} ${styles.finGreen}`}>
-            <span className={styles.finIcon}><Wallet size={18} /></span>
-            <span className={styles.finLabel}>আদায় হয়েছে</span>
-            <b className={styles.finNum}>{loading ? <span className={styles.skelNum} /> : tk(finance.collected)}</b>
-            <small className={styles.finSub}>{finance.contracted ? `চুক্তির ${bn(Math.round((finance.collected / Math.max(1, finance.contracted - finance.discount)) * 100))}%` : "চুক্তি যোগ করলে হিসাব দেখাবে"}</small>
+          <div className={`${styles.kpi} ${styles.toneGreen}`}>
+            <span className={styles.kpiIcon}><Wallet size={16} /></span>
+            <span className={styles.kpiLabel}>আদায় হয়েছে</span>
+            <b className={`${styles.kpiNum} ${styles.kpiMoney}`}>{loading ? <span className={styles.skelNum} /> : tk(finance.collected)}</b>
+            <small className={styles.kpiSub}>{finance.contracted ? `চুক্তির ${bn(Math.round((finance.collected / Math.max(1, finance.contracted - finance.discount)) * 100))}%` : "চুক্তি যোগ করলে দেখাবে"}</small>
           </div>
-          <button type="button" className={`${styles.finCard} ${styles.finRed} ${pay === "due" ? styles.statActive : ""}`}
+          <button type="button" className={`${styles.kpi} ${styles.toneRed} ${pay === "due" ? styles.kpiOn : ""}`}
             onClick={() => setPay(pay === "due" ? "all" : "due")} aria-pressed={pay === "due"}>
-            <span className={styles.finIcon}><CircleAlert size={18} /></span>
-            <span className={styles.finLabel}>বাকি আছে</span>
-            <b className={styles.finNum}>{loading ? <span className={styles.skelNum} /> : tk(finance.due)}</b>
-            <small className={styles.finSub}>{finance.dueCount ? `${bn(finance.dueCount)} জনের কাছে · দেখতে চাপুন` : "কারও বাকি নেই"}</small>
+            <span className={styles.kpiIcon}><CircleAlert size={16} /></span>
+            <span className={styles.kpiLabel}>বাকি আছে</span>
+            <b className={`${styles.kpiNum} ${styles.kpiMoney}`}>{loading ? <span className={styles.skelNum} /> : tk(finance.due)}</b>
+            <small className={styles.kpiSub}>{finance.dueCount ? `${bn(finance.dueCount)} জনের কাছে` : "কারও বাকি নেই"}</small>
           </button>
-          <div className={`${styles.finCard} ${styles.finAmber}`}>
-            <span className={styles.finIcon}><BadgePercent size={18} /></span>
-            <span className={styles.finLabel}>মোট ছাড়</span>
-            <b className={styles.finNum}>{loading ? <span className={styles.skelNum} /> : tk(finance.discount)}</b>
-            <small className={styles.finSub}>মোট চুক্তি {tk(finance.contracted)}</small>
+          <div className={`${styles.kpi} ${styles.toneAmber}`}>
+            <span className={styles.kpiIcon}><BadgePercent size={16} /></span>
+            <span className={styles.kpiLabel}>মোট ছাড়</span>
+            <b className={`${styles.kpiNum} ${styles.kpiMoney}`}>{loading ? <span className={styles.skelNum} /> : tk(finance.discount)}</b>
+            <small className={styles.kpiSub}>চুক্তি {tk(finance.contracted)}</small>
           </div>
         </div>
 

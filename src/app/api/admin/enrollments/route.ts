@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import mongoose from "mongoose";
 
 const STATUSES = ["pending", "confirmed", "cancelled"] as const;
-const LIST_FIELDS = "name phone email course age gender message adminNote status trainingStart trainingEnd certificate fee discount paid payments source createdAt";
+const LIST_FIELDS = "name phone email course age gender message adminNote status trainingStart trainingEnd certificate fee discount paid source createdAt";
 
 /** Money still owed: fee − discount − paid (old rows may lack discount/paid). */
 const DUE_EXPR = { $subtract: ["$fee", { $add: [{ $ifNull: ["$discount", 0] }, { $ifNull: ["$paid", 0] }] }] };
@@ -135,29 +135,33 @@ export async function GET(req: Request) {
   type Finance = { collected: number; due: number; discount: number; contracted: number; dueCount: number };
   let meta: { counts: Record<string, number>; courses: string[]; finance: Finance } | undefined;
   if (p.get("meta") === "1") {
-    const [grouped, courses, money] = await Promise.all([
-      Enrollment.aggregate<{ _id: string; n: number }>([{ $group: { _id: "$status", n: { $sum: 1 } } }]),
-      Enrollment.distinct("course"),
-      // Money across everyone except cancelled applications
-      Enrollment.aggregate<Finance>([
-        { $match: { status: { $ne: "cancelled" } } },
+    // One pass over the collection: counts per status + money per status (free-tier friendly)
+    const [grouped, courses] = await Promise.all([
+      Enrollment.aggregate<{ _id: string; n: number } & Finance>([
         { $project: {
+          status: 1,
           paid: { $ifNull: ["$paid", 0] },
           discount: { $cond: [{ $gt: ["$fee", 0] }, { $ifNull: ["$discount", 0] }, 0] },
           contracted: { $cond: [{ $gt: ["$fee", 0] }, "$fee", 0] },
           due: { $cond: [{ $gt: ["$fee", 0] }, { $max: [0, DUE_EXPR] }, 0] },
         } },
         { $group: {
-          _id: null,
+          _id: "$status", n: { $sum: 1 },
           collected: { $sum: "$paid" }, discount: { $sum: "$discount" }, contracted: { $sum: "$contracted" },
           due: { $sum: "$due" }, dueCount: { $sum: { $cond: [{ $gt: ["$due", 0] }, 1, 0] } },
         } },
       ]),
+      Enrollment.distinct("course"),
     ]);
     const counts: Record<string, number> = { total: 0, pending: 0, confirmed: 0, cancelled: 0 };
-    for (const g of grouped) { counts[g._id] = g.n; counts.total += g.n; }
-    const { collected = 0, due = 0, discount = 0, contracted = 0, dueCount = 0 } = money[0] ?? {};
-    meta = { counts, courses: (courses as string[]).filter(Boolean).sort(), finance: { collected, due, discount, contracted, dueCount } };
+    const finance: Finance = { collected: 0, due: 0, discount: 0, contracted: 0, dueCount: 0 };
+    for (const g of grouped) {
+      counts[g._id] = g.n; counts.total += g.n;
+      if (g._id === "cancelled") continue; // cancelled applications don't count towards money
+      finance.collected += g.collected; finance.due += g.due; finance.discount += g.discount;
+      finance.contracted += g.contracted; finance.dueCount += g.dueCount;
+    }
+    meta = { counts, courses: (courses as string[]).filter(Boolean).sort(), finance };
   }
 
   const res = NextResponse.json({ items, nextCursor, meta });

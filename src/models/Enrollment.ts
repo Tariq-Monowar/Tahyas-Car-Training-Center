@@ -10,15 +10,6 @@ export interface ICertificate {
   issuedAt: Date;
 }
 
-/** One payment received from the student (taka, whole numbers). */
-export interface IPayment {
-  _id?: unknown;
-  amount: number;
-  date: Date;
-  method: "cash" | "bkash" | "nagad" | "rocket" | "bank";
-  note?: string;
-}
-
 export interface IEnrollment {
   name: string;
   phone: string;
@@ -35,9 +26,8 @@ export interface IEnrollment {
   /** Agreed course fee in taka (null = not set yet). Due = fee − discount − paid. */
   fee?: number | null;
   discount?: number;
-  /** Sum of payments, kept in step with `payments` so lists can filter/total without unwinding. */
+  /** Total received so far (taka). */
   paid?: number;
-  payments?: IPayment[];
   source?: string;
   ip?: string;
   userAgent?: string;
@@ -57,16 +47,6 @@ const CertificateSchema = new Schema<ICertificate>(
   { _id: false }
 );
 
-const PaymentSchema = new Schema<IPayment>(
-  {
-    amount: { type: Number, required: true, min: 1 },
-    date:   { type: Date, required: true },
-    method: { type: String, enum: ["cash", "bkash", "nagad", "rocket", "bank"], default: "cash" },
-    note:   { type: String, trim: true, default: "" },
-  },
-  { _id: true }
-);
-
 const EnrollmentSchema = new Schema<IEnrollment>(
   {
     name:        { type: String, required: true, trim: true },
@@ -84,7 +64,6 @@ const EnrollmentSchema = new Schema<IEnrollment>(
     fee:         { type: Number, default: null, min: 0 },
     discount:    { type: Number, default: 0, min: 0 },
     paid:        { type: Number, default: 0, min: 0 },
-    payments:    { type: [PaymentSchema], default: [] },
     source:      { type: String, default: "web" }, // "web" | "admin"
     ip:          { type: String, default: "" },
     userAgent:   { type: String, default: "" },
