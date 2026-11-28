@@ -7,6 +7,7 @@ import { waLink } from "@/lib/whatsapp";
 import { t, type Lang } from "@/lib/i18n";
 import { Icon } from "@/components/ui/Icon";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { CourseToggle } from "./CourseToggle";
 import styles from "./Courses.module.css";
 
 /** Keep the useful part of each photo inside the 16:10 card. */
@@ -24,7 +25,6 @@ export function Courses({ lang }: { lang: Lang }) {
       <div className="container">
         <SectionHeading lang={lang} id="courses-title" eyebrow={courses.eyebrow} title={courses.title} lead={courses.lead} center />
 
-        <p className={styles.swipeHint} aria-hidden="true">{lang === "bn" ? "ডানে-বামে সরিয়ে সব কোর্স দেখুন" : "Swipe to see all courses"} <ArrowRight /></p>
         <ul className={styles.grid}>
           {site.courses.map((c, i) => {
             const title = t(c.title, lang);
@@ -40,20 +40,23 @@ export function Courses({ lang }: { lang: Lang }) {
                     <h3>{title}</h3>
                     {c.badge && <span className={styles.tag}>{t(c.badge, lang)}</span>}
                   </div>
-                  <p className="muted">{t(c.desc, lang)}</p>
+                  <p className={`muted ${styles.desc}`}>{t(c.desc, lang)}</p>
 
-                  <p className={styles.learnTitle}>{t(courses.youLearn, lang)}</p>
-                  <ul className={styles.learn}>
-                    {c.learn.map((l) => (
-                      <li key={l.en}><Check aria-hidden="true" /> {t(l, lang)}</li>
-                    ))}
-                  </ul>
+                  <div id={`course-${c.id}-more`} className={styles.more}>
+                    <p className={styles.learnTitle}>{t(courses.youLearn, lang)}</p>
+                    <ul className={styles.learn}>
+                      {c.learn.map((l) => (
+                        <li key={l.en}><Check aria-hidden="true" /> {t(l, lang)}</li>
+                      ))}
+                    </ul>
 
-                  <p className={styles.duration}><Clock aria-hidden="true" /> {t(c.duration, lang)}</p>
-                  <a href={waLink(lang, courses.message(title))} target="_blank" rel="noopener noreferrer" className={styles.cta}>
-                    {t(courses.details, lang)} <ArrowRight aria-hidden="true" />
-                  </a>
+                    <p className={styles.duration}><Clock aria-hidden="true" /> {t(c.duration, lang)}</p>
+                    <a href={waLink(lang, courses.message(title))} target="_blank" rel="noopener noreferrer" className={styles.cta}>
+                      {t(courses.details, lang)} <ArrowRight aria-hidden="true" />
+                    </a>
+                  </div>
                 </div>
+                <CourseToggle label={title} detailsId={`course-${c.id}-more`} />
               </li>
             );
           })}
