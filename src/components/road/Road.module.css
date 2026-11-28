@@ -607,3 +607,28 @@
 @keyframes sip { 0%, 55%, 100% { transform: none; } 70%, 85% { transform: rotate(-6deg) translateY(2px); } }
 @keyframes teaSteam { from { opacity: 0.9; transform: translateY(0); } to { opacity: 0; transform: translateY(-6px); } }
 .copBubble[data-mood="tea"] { background: #fef3c7; color: #78350f; }
+
+/* ── Phones: compact light switcher + one meaning panel ─────────────── */
+.legendNow { display: none; }
+@media (max-width: 759px) {
+  .tsLegend { grid-template-columns: repeat(3, 1fr); gap: 0.5rem; padding: 0.9rem var(--gutter) 1.1rem; }
+  .tsLegend button {
+    flex-direction: column; align-items: center; gap: 0.45rem; text-align: center;
+    padding: 0.7rem 0.4rem 0.75rem; border-radius: 0.9rem;
+  }
+  .tsLegend button .legendLamp { width: 1.35rem; height: 1.35rem; margin: 0; }
+  .tsLegend button .legendText span, .tsLegend button .legendTimer { display: none; }
+  .tsLegend button .legendText b { font-size: 0.86rem; }
+  .legendNow {
+    --c: #ef4444;
+    display: block; grid-column: 1 / -1; position: relative; overflow: hidden; margin: 0.15rem 0 0;
+    padding: 0.85rem 1rem 1rem; border-radius: 0.9rem; line-height: 1.65; font-size: 0.92rem;
+    color: var(--text); background: color-mix(in srgb, var(--c) 9%, var(--bg));
+    border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+    border-left: 4px solid var(--c);
+    animation: lightIn 0.3s ease;
+  }
+  .legendNow[data-light="yellow"] { --c: #f5b301; }
+  .legendNow[data-light="green"] { --c: #22c55e; }
+  .legendNow b { color: color-mix(in srgb, var(--c) 75%, var(--heading)); }
+}

@@ -498,6 +498,10 @@ export function TrafficScene({ items, hint, lang }: Props) {
             )}
           </button>
         ))}
+        <p key={on} className={styles.legendNow} data-light={on} aria-hidden="true">
+          <b>{items[on].name}:</b> {items[on].meaning}
+          {auto && visible && <span key={`${on}-${nonce}`} className={styles.legendTimer} style={{ animationDuration: `${DURATION[on]}ms` }} />}
+        </p>
       </div>
     </div>
   );

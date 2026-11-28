@@ -51,6 +51,10 @@
 .sub { color: var(--text-muted); font-size: var(--step-0); margin-bottom: var(--space-5); max-width: 60ch; padding-left: 3rem; }
 .box { padding: var(--space-5); }
 .sceneCard { padding: 0; overflow: hidden; }
+/* Phones: the street runs edge to edge */
+@media (max-width: 639px) {
+  .sceneCard { margin-inline: calc(var(--gutter) * -1); border-radius: 0; border-left: 0; border-right: 0; }
+}
 .note {
   display: flex; gap: 0.6rem; align-items: flex-start; margin-top: var(--space-4);
   color: var(--text-muted); font-size: var(--step--1); max-width: 70ch;
