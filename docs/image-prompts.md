@@ -45,4 +45,4 @@ Better to use a REAL photo of your centre's front. Do not use an AI image here �
 
 After adding images: the footer already says "কিছু ছবি প্রতীকী" (some images are illustrative).
 AI-generated people are not your real trainers or students — do not label them with real names.
-When you replace a photo that came from Wikimedia, remove its row from `public/images/CREDITS.md`.
+When you replace a photo that came from Wikimedia, remove its row from `docs/image-credits.md`.

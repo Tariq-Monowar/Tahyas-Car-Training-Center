@@ -41,10 +41,7 @@ export function Footer({ lang }: { lang: Lang }) {
 
       <div className={`container ${styles.bottom}`}>
         <p>© {year} {t(site.name, lang)} · {t(ui.rights, lang)}</p>
-        <p className={styles.note}>
-          {t(ui.illustrative, lang)} ·{" "}
-          <a href="/images/CREDITS.md" target="_blank" rel="noopener" className={styles.credit}>{t(ui.credits, lang)}</a>
-        </p>
+        <p className={styles.note}>{t(ui.illustrative, lang)}</p>
       </div>
     </footer>
   );

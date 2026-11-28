@@ -66,9 +66,9 @@ and put the photo at `public/images/real/trainer-1.jpg`.
 
 ## 3. Photos (ছবি)
 
-The lesson photos now on the page are **illustrative scenes** made to match each section: a white training car on a palm-lined road, hands on a right-hand-drive wheel, town traffic, reverse parking with cones, a highway, a woman learner, and an instructor beside a student. They are **not** photos of this centre, its cars, or its students. The footer says so. See [`public/images/CREDITS.md`](public/images/CREDITS.md).
+The lesson photos now on the page are **illustrative scenes** made to match each section: a white training car on a palm-lined road, hands on a right-hand-drive wheel, town traffic, reverse parking with cones, a highway, a woman learner, and an instructor beside a student. They are **not** photos of this centre, its cars, or its students. The footer says so. See [`docs/image-credits.md`](docs/image-credits.md).
 
-Replace any file in **`public/images/real/`** with your own photo using the **same file name** (`.jpg`, `.jpeg`, `.png`, or `.webp`). It replaces the stock photo on the next reload. See [`public/images/real/README.txt`](public/images/real/README.txt).
+Replace any file in **`public/images/real/`** with your own photo using the **same file name** (`.jpg`, `.jpeg`, `.png`, or `.webp`). It replaces the stock photo on the next reload. See [`docs/photos-README.txt`](docs/photos-README.txt).
 
 Slots already filled with stock: `hero.webp`, `women.webp`, `journey.webp`, `why.webp`, `course-basic.webp`, `course-advance.webp`, `course-parking.webp`, `course-highway.webp`, `course-women.webp`, and `gallery/`.
 

@@ -37,4 +37,3 @@
 /* Room for the sticky WhatsApp bar on mobile */
 @media (max-width: 899px) { .bottom { padding-bottom: calc(var(--space-5) + var(--mobile-bar-h) + env(safe-area-inset-bottom)); } }
 .note { opacity: 0.85; }
-.credit { text-decoration: underline; text-underline-offset: 3px; }

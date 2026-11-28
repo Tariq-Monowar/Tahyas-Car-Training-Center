@@ -28,7 +28,6 @@ export const ui = {
   themeToggle: { bn: "লাইট/ডার্ক মোড পরিবর্তন", en: "Toggle light/dark mode" },
   langSwitch: { bn: "Switch to English", en: "বাংলায় দেখুন" },
   illustrative: { bn: "কিছু ছবি প্রতীকী", en: "Some images are illustrative" },
-  credits: { bn: "ছবির কৃতজ্ঞতা", en: "Photo credits" },
   rights: { bn: "সর্বস্বত্ব সংরক্ষিত", en: "All rights reserved" },
   hours: { bn: "সময়সূচি", en: "Hours" },
   address: { bn: "ঠিকানা", en: "Address" },

@@ -1,7 +1,7 @@
 REAL PHOTOS — আসল ছবি এখানে রাখুন
 ===================================
 
-The .webp files already here are illustrative lesson scenes (see public/images/CREDITS.md).
+The .webp files already here are illustrative lesson scenes (see docs/image-credits.md).
 They match each course. They are NOT this centre's cars, trainers, or students.
 Replace a file by saving YOUR photo with the same name (.jpg, .jpeg, .png or .webp).
 এখানকার ছবি প্রতীকী। নিজের ছবি একই নামে রাখলে সেটাই দেখাবে।

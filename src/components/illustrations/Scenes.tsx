@@ -1,6 +1,6 @@
 /**
  * Hand-painted style scenes set in Lakshmipur, Bangladesh.
- * Used wherever the owner hasn't added a real photo yet (see public/images/real/README.txt).
+ * Used wherever the owner hasn't added a real photo yet (see docs/photos-README.txt).
  * Bangladesh details: right-hand-drive cars keeping LEFT, paddy fields, coconut trees,
  * tin-roof houses, rickshaws, CNG auto-rickshaws, colourful buses.
  */
