@@ -135,17 +135,46 @@ function loadFonts() {
 /* ── Drawing helpers ───────────────────────────────────────────────────── */
 type Ctx = CanvasRenderingContext2D;
 
+/** Letter gap still to apply by hand to Bangla text (canvas letter-spacing would split conjuncts). */
+let bnGap = 0;
+
 function setFont(ctx: Ctx, font: string, spacing = 0, text = "") {
   ctx.font = `${font}, ${F.bangla}`;
-  if (BN.test(text)) spacing = 0; // letter-spacing would pull Bangla conjuncts apart
+  bnGap = BN.test(text) ? spacing * 0.8 : 0;
+  if (bnGap) spacing = 0;
   if ("letterSpacing" in ctx) (ctx as Ctx & { letterSpacing: string }).letterSpacing = `${spacing}px`;
+}
+
+/**
+ * Bangla split into whole syllables: a consonant with its conjunct partners (via hasanta),
+ * vowel signs and marks stay together — so spacing never breaks ক্ষ, র্ক, ত্র, কি …
+ */
+const AKSHARA = /[\u0995-\u09B9\u09CE\u09DC-\u09DF](?:\u09BC)?(?:\u09CD\u200D?[\u0995-\u09B9\u09DC-\u09DF](?:\u09BC)?)*[\u09BE-\u09CC\u09D7\u0981-\u0983]*\u09CD?|[\u0985-\u0994][\u0981-\u0983]*|[\s\S]/gu;
+const syllables = (t: string) => t.match(AKSHARA) ?? [t];
+
+function measure(ctx: Ctx, text: string) {
+  const w = ctx.measureText(text).width;
+  return bnGap && BN.test(text) ? w + bnGap * (syllables(text).length - 1) : w;
+}
+
+/** fillText that also spreads Bangla out like the English letter-spaced lines. */
+function fill(ctx: Ctx, text: string, x: number, y: number) {
+  if (!bnGap || !BN.test(text)) { ctx.fillText(text, x, y); return; }
+  const parts = syllables(text);
+  const widths = parts.map((p) => ctx.measureText(p).width);
+  const total = widths.reduce((a, b) => a + b, 0) + bnGap * (parts.length - 1);
+  const align = ctx.textAlign;
+  let cx = align === "center" ? x - total / 2 : align === "right" || align === "end" ? x - total : x;
+  ctx.textAlign = "left";
+  parts.forEach((p, i) => { ctx.fillText(p, cx, y); cx += widths[i] + bnGap; });
+  ctx.textAlign = align;
 }
 
 /** Shrink font size until the text fits maxW. `tpl` gets the size. */
 function fitText(ctx: Ctx, text: string, maxW: number, size: number, tpl: (s: number) => string, spacing = 0) {
   let s = size;
   setFont(ctx, tpl(s), spacing, text);
-  while (ctx.measureText(text).width > maxW && s > 8) {
+  while (measure(ctx, text) > maxW && s > 8) {
     s -= 1;
     setFont(ctx, tpl(s), spacing, text);
   }
@@ -254,9 +283,9 @@ function seal(ctx: Ctx, cx: number, cy: number, year: number, ringText: string, 
   ctx.fillStyle = C.goldLight;
   diamond(ctx, cx, cy - 14, 3);
   fitText(ctx, center, 46, 12, (s) => `700 ${s}px ${F.display}`, 1);
-  ctx.fillText(center, cx, cy + 1);
+  fill(ctx, center, cx, cy + 1);
   setFont(ctx, `600 7px ${F.display}`, 1.5);
-  ctx.fillText(String(year), cx, cy + 14);
+  fill(ctx, String(year), cx, cy + 14);
   ctx.textBaseline = "alphabetic";
 }
 
@@ -268,8 +297,8 @@ function signature(ctx: Ctx, name: string, x: number, baseline: number) {
   ctx.rotate(-0.06);
   ctx.fillStyle = ink;
   fitText(ctx, name, 185, 40, (sz) => `400 ${sz}px ${F.sign}`);
-  const w = ctx.measureText(name).width;
-  ctx.fillText(name, 0, 0);
+  const w = measure(ctx, name);
+  fill(ctx, name, 0, 0);
 
   // flourish: a quick stroke sweeping back under the name
   ctx.strokeStyle = ink;
@@ -352,38 +381,38 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
   ctx.textAlign = "left";
   ctx.fillStyle = C.muted;
   setFont(ctx, `600 7.5px ${F.display}`, 1.5, T.noLabel);
-  ctx.fillText(T.noLabel.toUpperCase(), 66, 74);
+  fill(ctx, T.noLabel.toUpperCase(), 66, 74);
   ctx.fillStyle = C.navy;
   setFont(ctx, `700 11px ${F.display}`, 0.8, d.no);
-  ctx.fillText(d.no, 66, 89);
+  fill(ctx, d.no, 66, 89);
 
   /* date of issue (top-right, mirrors the number) */
   const issued = new Date(d.issuedAt);
   ctx.textAlign = "right";
   ctx.fillStyle = C.muted;
   setFont(ctx, `600 7.5px ${F.display}`, 1.5, T.dateLabel);
-  ctx.fillText(T.dateLabel.toUpperCase(), W - 66, 74);
+  fill(ctx, T.dateLabel.toUpperCase(), W - 66, 74);
   ctx.fillStyle = C.navy;
   setFont(ctx, `700 11px ${F.display}`, 0.8);
-  ctx.fillText(fmtDate(issued).toUpperCase(), W - 66, 89);
+  fill(ctx, fmtDate(issued).toUpperCase(), W - 66, 89);
   ctx.textAlign = "center";
 
   /* header */
   if (logo) ctx.drawImage(logo, W / 2 - 28, 44, 56, 56);
   ctx.fillStyle = C.navy;
   fitText(ctx, T.org.toUpperCase(), 620, 17, (s) => `700 ${s}px ${F.display}`, 3);
-  ctx.fillText(T.org.toUpperCase(), W / 2, 128);
+  fill(ctx, T.org.toUpperCase(), W / 2, 128);
   ctx.fillStyle = C.goldDark;
   fitText(ctx, T.address, 620, 12.5, (s) => `italic 500 ${s}px ${F.serif}`, 0.4);
-  ctx.fillText(T.address, W / 2, 148);
+  fill(ctx, T.address, W / 2, 148);
 
   /* title */
   ctx.fillStyle = C.navy;
   fitText(ctx, T.title.toUpperCase(), 560, 50, (s) => `700 ${s}px ${F.display}`, 6);
-  ctx.fillText(T.title.toUpperCase(), W / 2 + 3, 222);
+  fill(ctx, T.title.toUpperCase(), W / 2 + 3, 222);
   ctx.fillStyle = C.goldDark;
   fitText(ctx, T.subtitle.toUpperCase(), 240, 14, (s) => `600 ${s}px ${F.display}`, 7);
-  ctx.fillText(T.subtitle.toUpperCase(), W / 2 + 3.5, 249);
+  fill(ctx, T.subtitle.toUpperCase(), W / 2 + 3.5, 249);
   goldRule(ctx, W / 2 - 270, W / 2 - 138, 244, 1);
   goldRule(ctx, W / 2 + 138, W / 2 + 270, 244, 1);
   ctx.fillStyle = C.gold;
@@ -393,20 +422,20 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
   /* body */
   ctx.fillStyle = C.muted;
   fitText(ctx, T.intro, 640, 19, (s) => `italic 500 ${s}px ${F.serif}`, 0.2);
-  ctx.fillText(T.intro, W / 2, 292);
+  fill(ctx, T.intro, W / 2, 292);
 
   ctx.fillStyle = C.navy;
   fitText(ctx, d.name, 620, 62, (s) => `400 ${s}px ${F.script}`);
-  ctx.fillText(d.name, W / 2, 354);
+  fill(ctx, d.name, W / 2, 354);
   goldRule(ctx, W / 2 - 250, W / 2 + 250, 372, 1.2);
 
   ctx.fillStyle = C.muted;
   fitText(ctx, T.middle, 640, 18, (s) => `italic 500 ${s}px ${F.serif}`, 0.2);
-  ctx.fillText(T.middle, W / 2, 404);
+  fill(ctx, T.middle, W / 2, 404);
 
   ctx.fillStyle = C.goldDark;
   fitText(ctx, d.course.toUpperCase(), 640, 22, (s) => `700 ${s}px ${F.display}`, 2);
-  ctx.fillText(d.course.toUpperCase(), W / 2, 437);
+  fill(ctx, d.course.toUpperCase(), W / 2, 437);
 
   let y = 465;
   if (d.from || d.to) {
@@ -414,14 +443,14 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
       : d.from ? `from ${fmtDate(d.from, true)}` : `until ${fmtDate(d.to!, true)}`;
     ctx.fillStyle = C.ink;
     setFont(ctx, `600 14.5px ${F.serif}`, 0.4, T.periodLabel);
-    ctx.fillText(`${T.periodLabel}: ${period}`, W / 2, y);
+    fill(ctx, `${T.periodLabel}: ${period}`, W / 2, y);
     y += 22;
   }
   ctx.fillStyle = C.muted;
   setFont(ctx, `italic 500 15px ${F.serif}`, 0.2);
   const line = d.line?.trim() || DEFAULT_LINE;
   fitText(ctx, line, 720, 15, (s) => `italic 500 ${s}px ${F.serif}`, 0.2);
-  ctx.fillText(line, W / 2, y);
+  fill(ctx, line, W / 2, y);
 
   /* signatures */
   const sigs: readonly { name: string; title: string }[] = [
@@ -438,14 +467,14 @@ export async function renderCertificate(d: CertificateData, scale = 2.4): Promis
     if (s.name) {
       ctx.fillStyle = C.navy;
       setFont(ctx, `700 9.5px ${F.display}`, 1.5, s.name);
-      ctx.fillText(s.name.toUpperCase(), x, 614);
+      fill(ctx, s.name.toUpperCase(), x, 614);
       ctx.fillStyle = C.muted;
       setFont(ctx, `600 7.5px ${F.display}`, 2, s.title);
-      ctx.fillText(s.title.toUpperCase(), x, 626);
+      fill(ctx, s.title.toUpperCase(), x, 626);
     } else {
       ctx.fillStyle = C.muted;
       setFont(ctx, `600 9px ${F.display}`, 2, s.title);
-      ctx.fillText(s.title.toUpperCase(), x, 617);
+      fill(ctx, s.title.toUpperCase(), x, 617);
     }
   });
 
