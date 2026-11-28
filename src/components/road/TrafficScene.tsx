@@ -5,7 +5,7 @@ import type { Lang } from "@/lib/i18n";
 import styles from "./Road.module.css";
 
 type Light = "red" | "yellow" | "green";
-type Mood = "stop" | "caution" | "go" | "angry" | "ticket" | "refuse" | "proud" | "dance" | "jump" | "spin" | "laugh" | "yawn" | "walk" | "salute" | "flex";
+type Mood = "stop" | "caution" | "go" | "angry" | "ticket" | "refuse" | "proud" | "dance" | "jump" | "spin" | "laugh" | "yawn" | "walk" | "salute" | "flex" | "tea";
 type Kind = "car" | "bus" | "cng" | "rickshaw";
 type Vehicle = { kind: Kind; color: string };
 type Car = { s: number; v: number; L: number; k: number; el: SVGSVGElement | null; rogue?: boolean };
@@ -26,8 +26,8 @@ const WEST: Vehicle[] = [{ kind: "cng", color: "#16a34a" }, { kind: "car", color
 const newCar = (v: Vehicle): Car => ({ s: 0, v: 0, ...SPEC[v.kind], el: null });
 
 const SAY = {
-  bn: { stop: "থামুন!", caution: "সাবধান!", go: "এগিয়ে যান!", red: "এই! লাল বাতি দেখেননি?", ticket: "জরিমানা লিখছি…", refuse: "ঘুষ নয়! জরিমানা রসিদে দিন", proud: "শাবাশ! সবাই নিয়ম মানছে", spam: "আরে! কাজ করতে দিন!", dance: "♪ লা লা লা", jump: "হুপ!", spin: "দেখুন কেমন ঘুরি!", laugh: "হা হা হা!", yawn: "আহ্‌… ঘুম পাচ্ছে", walk: "টহল দিচ্ছি…", salute: "স্যালুট!", flex: "দেখুন কত শক্তি!", cop: "ট্রাফিক পুলিশ — চাপ দিয়ে দেখুন", soundOn: "শব্দ বন্ধ করুন", soundOff: "বাঁশির শব্দ চালু করুন" },
-  en: { stop: "Stop!", caution: "Careful!", go: "Go ahead!", red: "Hey! Didn't you see the red light?", ticket: "Writing a fine…", refuse: "No bribes! Pay the fine with a receipt.", proud: "Well done, everyone stopped!", spam: "Oi! Let me work!", dance: "♪ la la la", jump: "Hup!", spin: "Watch me spin!", laugh: "Ha ha ha!", yawn: "Yawn… so sleepy", walk: "On patrol…", salute: "Salute!", flex: "Look at these muscles!", cop: "Traffic police — tap him", soundOn: "Turn sound off", soundOff: "Turn whistle sound on" },
+  bn: { stop: "থামুন!", caution: "সাবধান!", go: "এগিয়ে যান!", red: "এই! লাল বাতি দেখেননি?", red2: "#@%&!! লাল বাতি!", red3: "আরে ভাই! থামেন! #@%&!", ticket: "জরিমানা লিখছি…", bigFine: "১০ লাখ টাকা জরিমানা!", joke: "মজা করলাম! জরিমানা হবে আইন অনুযায়ী", tea: "এক কাপ চা না হলে ডিউটি জমে না!", refuse: "ঘুষ নয়! জরিমানা রসিদে দিন", proud: "শাবাশ! সবাই নিয়ম মানছে", spam: "#@%&! কাজ করতে দিন!", dance: "♪ লা লা লা", jump: "হুপ!", spin: "দেখুন কেমন ঘুরি!", laugh: "হা হা হা!", yawn: "আহ্‌… ঘুম পাচ্ছে", walk: "টহল দিচ্ছি…", salute: "স্যালুট!", flex: "দেখুন কত শক্তি!", cop: "ট্রাফিক পুলিশ — চাপ দিয়ে দেখুন", soundOn: "শব্দ বন্ধ করুন", soundOff: "বাঁশির শব্দ চালু করুন" },
+  en: { stop: "Stop!", caution: "Careful!", go: "Go ahead!", red: "Hey! Didn't you see the red light?", red2: "#@%&!! Red light!", red3: "Oi! Stop! #@%&!", ticket: "Writing a fine…", bigFine: "Fine: 10 lakh taka!", joke: "Just kidding! The fine is what the law says.", tea: "Duty needs a cup of tea!", refuse: "No bribes! Pay the fine with a receipt.", proud: "Well done, everyone stopped!", spam: "#@%&! Let me work!", dance: "♪ la la la", jump: "Hup!", spin: "Watch me spin!", laugh: "Ha ha ha!", yawn: "Yawn… so sleepy", walk: "On patrol…", salute: "Salute!", flex: "Look at these muscles!", cop: "Traffic police — tap him", soundOn: "Turn sound off", soundOff: "Turn whistle sound on" },
 };
 
 /** Top-down vehicles, drawn facing right; westbound ones are mirrored. */
@@ -125,6 +125,12 @@ function Cop() {
         <g className={styles.copArmL}>
           <rect x="23" y="49" width="7.5" height="30" rx="3.5" fill="#f8fafc" />
           <circle cx="26.7" cy="81" r="5" fill="#fff" stroke="#cbd5e1" strokeWidth="1.2" />
+          <g className={styles.copTea}>
+            <path className={styles.teaSteam} d="M24 70q-2-3 0-6M28 70q-2-3 0-6" stroke="#e2e8f0" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+            <path d="M21 73h11l-1.5 9h-8z" fill="#fff" stroke="#cbd5e1" strokeWidth=".8" />
+            <path d="M21.6 74.5h9.8" stroke="#9a5b2e" strokeWidth="2" />
+            <path d="M32 75.5q3 .5 1.5 4-1 1.5-2.4 1" stroke="#cbd5e1" strokeWidth="1.2" fill="none" />
+          </g>
           <g className={styles.copPad}><rect x="17" y="80" width="15" height="18" rx="1.5" fill="#fefce8" stroke="#a16207" strokeWidth="1" /><path d="M19.5 85h10M19.5 89h10M19.5 93h7" stroke="#94a3b8" strokeWidth="1" /></g>
         </g>
         <g className={styles.copArmR}>
@@ -246,10 +252,10 @@ export function TrafficScene({ items, hint, lang }: Props) {
       lastSilly.current = now;
       setOverride((cur) => {
         if (cur) return cur;
-        const pool: Mood[] = ["dance", "walk", "walk", "yawn", "salute"];
-        const pick = pool[Math.floor(Math.random() * pool.length)] as "dance" | "walk" | "yawn" | "salute";
+        const pool: Mood[] = ["dance", "walk", "walk", "yawn", "salute", "tea", "tea"];
+        const pick = pool[Math.floor(Math.random() * pool.length)] as "dance" | "walk" | "yawn" | "salute" | "tea";
         clearTimeout(overrideTimer.current);
-        overrideTimer.current = window.setTimeout(() => setOverride(null), pick === "walk" ? 3400 : 2600);
+        overrideTimer.current = window.setTimeout(() => setOverride(null), pick === "walk" ? 3400 : pick === "tea" ? 3600 : 2600);
         return { mood: pick, text: say[pick] };
       });
     }, 1000);
@@ -262,7 +268,7 @@ export function TrafficScene({ items, hint, lang }: Props) {
     const now = Date.now();
     taps.current = [...taps.current.filter((t) => now - t < 1600), now];
     if (taps.current.length >= 3) { taps.current = []; act("angry", say.spam, 1900); if (soundRef.current) whistle(700); return; }
-    const options: Mood[] = ["dance", "jump", "spin", "laugh", "salute", "flex"];
+    const options: Mood[] = ["dance", "jump", "spin", "laugh", "salute", "flex", "tea"];
     let m = options[Math.floor(Math.random() * options.length)];
     if (m === override?.mood) m = options[(options.indexOf(m) + 1) % options.length];
     act(m, say[m as "dance"], m === "jump" ? 1000 : 1800);
@@ -325,12 +331,19 @@ export function TrafficScene({ items, hint, lang }: Props) {
         // Ran the red light → the policeman is not amused
         if (lightRef.current === "red" && front < stopFront && c.s + c.L >= stopFront && performance.now() - lastAngry.current > 4500) {
           lastAngry.current = performance.now();
-          act("angry", SAY[lang].red, 1800);
+          const S = SAY[lang];
+          act("angry", [S.red, S.red2, S.red3][Math.floor(Math.random() * 3)], 1800);
           if (soundRef.current) whistle(750);
           chainTimer.current = window.setTimeout(() => {
-            act("ticket", SAY[lang].ticket, 2200);
+            if (Math.random() < 0.4) {
+              // Shouts a silly fine, then owns up that it's a joke
+              act("ticket", S.bigFine, 2000);
+              chainTimer.current = window.setTimeout(() => act("laugh", S.joke, 2600), 2000);
+              return;
+            }
+            act("ticket", S.ticket, 2200);
             // Sometimes the driver tries to slip him money — he refuses
-            if (Math.random() < 0.5) chainTimer.current = window.setTimeout(() => act("refuse", SAY[lang].refuse, 2600), 2200);
+            if (Math.random() < 0.5) chainTimer.current = window.setTimeout(() => act("refuse", S.refuse, 2600), 2200);
           }, 1800);
         }
         c.el?.classList.toggle(styles.braking, dv < -4 * dt * 60 || (c.v < 3 && room < 40));

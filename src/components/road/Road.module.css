@@ -594,3 +594,16 @@
 @keyframes pushAway { from { transform: rotate(-82deg); } to { transform: rotate(-100deg); } }
 @keyframes headNo { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
 .copBubble[data-mood="refuse"] { background: #0b1324; color: #fde68a; }
+
+/* tea break: cup at the chest, a sip now and then */
+.copTea { opacity: 0; transition: opacity 0.2s; }
+.cop[data-mood="tea"] .copTea { opacity: 1; }
+.cop[data-mood="tea"] .copArmL { transform: rotate(-28deg); }
+.cop[data-mood="tea"] .copHead { animation: sip 1.8s ease-in-out infinite; }
+.cop[data-mood="tea"] .copMouthO { opacity: 1; }
+.cop[data-mood="tea"] .copMouthSmile { opacity: 0; }
+.cop[data-mood="tea"] .copEyes { animation: none; transform: scaleY(0.35); }
+.teaSteam { animation: teaSteam 1.2s ease-out infinite; transform-origin: 26px 70px; }
+@keyframes sip { 0%, 55%, 100% { transform: none; } 70%, 85% { transform: rotate(-6deg) translateY(2px); } }
+@keyframes teaSteam { from { opacity: 0.9; transform: translateY(0); } to { opacity: 0; transform: translateY(-6px); } }
+.copBubble[data-mood="tea"] { background: #fef3c7; color: #78350f; }
