@@ -95,7 +95,7 @@ function isCurrent(href: string, path: string, hash: string) {
 }
 
 /** Hamburger + bottom-sheet drawer (mobile) / slide-in (tablet+). Swipe-down closes on mobile. */
-export function MobileMenu({ items, menuLabel, closeLabel, className, lang }: MenuProps) {
+export function MobileMenu({ items, menuLabel, className, lang }: MenuProps) {
   const [open, setOpen] = useState(false);
   const [where, setWhere] = useState({ path: "", hash: "" });
   const [mounted, setMounted] = useState(false);
@@ -184,15 +184,6 @@ export function MobileMenu({ items, menuLabel, closeLabel, className, lang }: Me
               onTouchEnd={onTouchEnd}
             >
               <div className={styles.drawerHandle} aria-hidden="true" />
-              <div className={styles.sheetHead}>
-                <div>
-                  <p className={styles.sheetTitle}>{menuLabel}</p>
-                  <p className={styles.sheetSub}>{lang === "bn" ? "তাহয়াস কার ট্রেনিং সেন্টার" : "Tahyas Car Training Center"}</p>
-                </div>
-                <button type="button" className={styles.close} onClick={() => setOpen(false)} aria-label={closeLabel}>
-                  <X aria-hidden="true" />
-                </button>
-              </div>
               <nav className={styles.sheetGroup}>
                 {items.map((i, idx) => (
                   <a
