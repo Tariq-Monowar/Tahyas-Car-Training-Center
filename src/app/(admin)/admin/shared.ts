@@ -25,8 +25,32 @@ export interface Enrollment {
   trainingStart?: string | null;
   trainingEnd?: string | null;
   certificate?: Certificate | null;
+  fee?: number | null;
+  discount?: number;
+  paid?: number;
+  payments?: Payment[];
   source?: string;
   createdAt: string;
+}
+
+export type PayMethod = "cash" | "bkash" | "nagad" | "rocket" | "bank";
+export interface Payment { _id: string; amount: number; date: string; method: PayMethod; note?: string }
+export interface Finance { collected: number; due: number; discount: number; contracted: number; dueCount: number }
+
+export const METHOD_LABEL: Record<PayMethod, string> = { cash: "নগদ টাকা", bkash: "বিকাশ", nagad: "নগদ", rocket: "রকেট", bank: "ব্যাংক" };
+
+/** "৳১০,০০০" */
+export const tk = (n: number) => "৳" + Math.round(n).toLocaleString("bn-BD");
+
+/** Money summary for one student. state: nofee = fee not set yet. */
+export function money(e: Pick<Enrollment, "fee" | "discount" | "payments" | "paid">) {
+  const fee = e.fee ?? 0;
+  const discount = fee ? e.discount ?? 0 : 0;
+  const paid = e.payments ? e.payments.reduce((s, p) => s + p.amount, 0) : e.paid ?? 0;
+  const net = Math.max(0, fee - discount);
+  const due = Math.max(0, net - paid);
+  const state: "nofee" | "due" | "paid" = !fee ? "nofee" : due > 0 ? "due" : "paid";
+  return { fee, discount, paid, net, due, state, progress: net ? Math.min(1, paid / net) : 0 };
 }
 
 export const STATUS_LABEL: Record<Status, string> = { pending: "অপেক্ষমান", confirmed: "নিশ্চিত", cancelled: "বাতিল" };

@@ -5,6 +5,7 @@ import {
   LogOut, Sun, Moon, RefreshCw, Search, Download, X, Phone, Mail, MessageCircle, Copy,
   Trash2, CircleCheck, CircleX, Clock, Users, CalendarDays, ChevronDown,
   ExternalLink, StickyNote, SlidersHorizontal, RotateCcw, Inbox, Check, Eye, UserPlus, Award, GraduationCap,
+  Wallet, CircleAlert, BadgePercent,
 } from "lucide-react";
 import styles from "./admin.module.css";
 import AddStudentModal from "./AddStudentModal";
@@ -12,15 +13,17 @@ import CertificateModal from "./CertificateModal";
 import CustomCertificateModal from "./CustomCertificateModal";
 import { useBottomSheet } from "./useBottomSheet";
 import StatusMenu from "./StatusMenu";
+import { PaymentPanel } from "./PaymentPanel";
 import {
-  STATUS_LABEL, GENDER_LABEL, DAY, bn, waNumber, dayStr, addDays, fmtDay, trainingInfo,
-  type Status, type Enrollment, type Certificate,
+  STATUS_LABEL, GENDER_LABEL, DAY, bn, waNumber, dayStr, addDays, fmtDay, trainingInfo, money, tk,
+  type Status, type Enrollment, type Certificate, type Finance, type Payment,
 } from "./shared";
 
 /* ── Types & constants ─────────────────────────────────────────────────── */
 type DateRange = "all" | "today" | "7d" | "30d" | "custom";
 type SortKey = "newest" | "oldest";
 type Training = "all" | "ongoing" | "upcoming" | "ended" | "unset" | "certified";
+type Pay = "all" | "due" | "paid" | "nofee";
 type Theme = "light" | "dark";
 
 const THEME_KEY = "tahyas-admin-theme";
@@ -47,11 +50,12 @@ function initials(name: string) {
 }
 
 function exportCSV(rows: Enrollment[]) {
-  const head = ["নাম", "ফোন", "ইমেইল", "কোর্স", "বয়স", "লিঙ্গ", "অবস্থা", "ট্রেনিং শুরু", "ট্রেনিং শেষ", "সার্টিফিকেট নং", "মন্তব্য", "অ্যাডমিন নোট", "তারিখ"];
+  const head = ["নাম", "ফোন", "ইমেইল", "কোর্স", "বয়স", "লিঙ্গ", "অবস্থা", "ট্রেনিং শুরু", "ট্রেনিং শেষ", "সার্টিফিকেট নং", "চুক্তি", "ছাড়", "পরিশোধিত", "বাকি", "মন্তব্য", "অ্যাডমিন নোট", "তারিখ"];
   const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
   const lines = rows.map((e) => [
     e.name, e.phone, e.email ?? "", e.course, e.age ?? "", GENDER_LABEL[e.gender ?? ""] ?? "",
     STATUS_LABEL[e.status] ?? e.status, dayStr(e.trainingStart), dayStr(e.trainingEnd), e.certificate?.no ?? "",
+    ...(() => { const m = money(e); return m.fee ? [m.fee, m.discount, m.paid, m.due] : ["", "", m.paid || "", ""]; })(),
     e.message ?? "", e.adminNote ?? "",
     new Date(e.createdAt).toLocaleString("en-GB"),
   ].map((v) => esc(String(v))).join(","));
@@ -74,6 +78,7 @@ export default function AdminDashboard() {
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [counts, setCounts] = useState({ total: 0, pending: 0, confirmed: 0, cancelled: 0 });
   const [courses, setCourses] = useState<string[]>([]);
+  const [finance, setFinance] = useState<Finance>({ collected: 0, due: 0, discount: 0, contracted: 0, dueCount: 0 });
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -94,6 +99,7 @@ export default function AdminDashboard() {
   const [to, setTo] = useState("");
   const [sort, setSort] = useState<SortKey>("newest");
   const [training, setTraining] = useState<Training>("all");
+  const [pay, setPay] = useState<Pay>("all");
   const [showFilters, setShowFilters] = useState(false);
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -147,6 +153,7 @@ export default function AdminDashboard() {
     if (gender !== "all") p.set("gender", gender || "none");
     if (sort === "oldest") p.set("sort", "oldest");
     if (training !== "all") p.set("training", training);
+    if (pay !== "all") p.set("pay", pay);
     if (debouncedSearch) p.set("q", debouncedSearch);
     let lo = 0, hi = 0;
     if (range === "today") lo = startOfDay(new Date());
@@ -159,7 +166,7 @@ export default function AdminDashboard() {
     if (lo) p.set("from", String(lo));
     if (hi) p.set("to", String(hi));
     return p;
-  }, [status, course, gender, sort, training, debouncedSearch, range, from, to]);
+  }, [status, course, gender, sort, training, pay, debouncedSearch, range, from, to]);
 
   const fetchPage = useCallback(async (cursor: string | null) => {
     const seq = cursor ? reqSeq.current : ++reqSeq.current;
@@ -182,6 +189,7 @@ export default function AdminDashboard() {
       if (d.meta) {
         setCounts({ total: 0, pending: 0, confirmed: 0, cancelled: 0, ...d.meta.counts });
         setCourses(d.meta.courses ?? []);
+        if (d.meta.finance) setFinance(d.meta.finance);
         needMeta.current = false;
       }
       if (!cursor) setSelected(new Set());
@@ -359,6 +367,23 @@ export default function AdminDashboard() {
     toast(`${e.name} যোগ হয়েছে`);
   }
 
+  /** Apply a saved fee/payment change to the row and the money totals (no reload). */
+  function onPaymentSaved(id: string, s: { fee: number | null; discount: number; paid: number; payments: Payment[] }) {
+    const before = items.find((e) => e._id === id);
+    if (!before) return;
+    const after = { ...before, ...s };
+    setItems((d) => d.map((e) => (e._id === id ? after : e)));
+    if (before.status === "cancelled") return;
+    const a = money(before), b = money(after);
+    setFinance((f) => ({
+      collected: f.collected + (b.paid - a.paid),
+      due: f.due + (b.due - a.due),
+      discount: f.discount + (b.discount - a.discount),
+      contracted: f.contracted + (b.fee - a.fee),
+      dueCount: f.dueCount + (b.due > 0 ? 1 : 0) - (a.due > 0 ? 1 : 0),
+    }));
+  }
+
   function setCertificate(id: string, cert: Certificate | null) {
     setItems((d) => d.map((e) => (e._id === id ? { ...e, certificate: cert } : e)));
   }
@@ -370,12 +395,12 @@ export default function AdminDashboard() {
 
   /* ── Derived ── */
   const activeFilterCount =
-    (course !== "all" ? 1 : 0) + (gender !== "all" ? 1 : 0) + (range !== "all" ? 1 : 0) + (sort !== "newest" ? 1 : 0) + (training !== "all" ? 1 : 0);
+    (course !== "all" ? 1 : 0) + (gender !== "all" ? 1 : 0) + (range !== "all" ? 1 : 0) + (sort !== "newest" ? 1 : 0) + (training !== "all" ? 1 : 0) + (pay !== "all" ? 1 : 0);
   const anyFilter = activeFilterCount > 0 || status !== "all" || search.trim() !== "";
 
   function resetFilters() {
     setSearch(""); setDebouncedSearch(""); setStatus("all"); setCourse("all"); setGender("all");
-    setRange("all"); setFrom(""); setTo(""); setSort("newest"); setTraining("all");
+    setRange("all"); setFrom(""); setTo(""); setSort("newest"); setTraining("all"); setPay("all");
   }
 
   const allSelected = items.length > 0 && items.every((e) => selected.has(e._id));
@@ -473,6 +498,29 @@ export default function AdminDashboard() {
           ))}
         </div>
 
+        {/* ── Money ── */}
+        <div className={styles.financeRow}>
+          <div className={`${styles.finCard} ${styles.finGreen}`}>
+            <span className={styles.finIcon}><Wallet size={18} /></span>
+            <span className={styles.finLabel}>আদায় হয়েছে</span>
+            <b className={styles.finNum}>{loading ? <span className={styles.skelNum} /> : tk(finance.collected)}</b>
+            <small className={styles.finSub}>{finance.contracted ? `চুক্তির ${bn(Math.round((finance.collected / Math.max(1, finance.contracted - finance.discount)) * 100))}%` : "চুক্তি যোগ করলে হিসাব দেখাবে"}</small>
+          </div>
+          <button type="button" className={`${styles.finCard} ${styles.finRed} ${pay === "due" ? styles.statActive : ""}`}
+            onClick={() => setPay(pay === "due" ? "all" : "due")} aria-pressed={pay === "due"}>
+            <span className={styles.finIcon}><CircleAlert size={18} /></span>
+            <span className={styles.finLabel}>বাকি আছে</span>
+            <b className={styles.finNum}>{loading ? <span className={styles.skelNum} /> : tk(finance.due)}</b>
+            <small className={styles.finSub}>{finance.dueCount ? `${bn(finance.dueCount)} জনের কাছে · দেখতে চাপুন` : "কারও বাকি নেই"}</small>
+          </button>
+          <div className={`${styles.finCard} ${styles.finAmber}`}>
+            <span className={styles.finIcon}><BadgePercent size={18} /></span>
+            <span className={styles.finLabel}>মোট ছাড়</span>
+            <b className={styles.finNum}>{loading ? <span className={styles.skelNum} /> : tk(finance.discount)}</b>
+            <small className={styles.finSub}>মোট চুক্তি {tk(finance.contracted)}</small>
+          </div>
+        </div>
+
         {/* ── Table card ── */}
         <section className={styles.card}>
           <div className={styles.cardHead}>
@@ -525,6 +573,15 @@ export default function AdminDashboard() {
                   <option value="ended">শেষ হয়েছে</option>
                   <option value="unset">তারিখ দেওয়া নেই</option>
                   <option value="certified">সার্টিফিকেট দেওয়া হয়েছে</option>
+                </select>
+              </label>
+              <label className={styles.fGroup}>
+                <span>পেমেন্ট</span>
+                <select value={pay} onChange={(e) => setPay(e.target.value as Pay)}>
+                  <option value="all">সব</option>
+                  <option value="due">বাকি আছে</option>
+                  <option value="paid">সম্পূর্ণ পরিশোধিত</option>
+                  <option value="nofee">চুক্তি ঠিক হয়নি</option>
                 </select>
               </label>
               <label className={styles.fGroup}>
@@ -611,6 +668,7 @@ export default function AdminDashboard() {
                       <th>ফোন</th>
                       <th>কোর্স</th>
                       <th>ট্রেনিং</th>
+                      <th>পেমেন্ট</th>
                       <th>অবস্থা</th>
                       <th className={styles.actionsHead}>অ্যাকশন</th>
                     </tr>
@@ -642,6 +700,7 @@ export default function AdminDashboard() {
                         </td>
                         <td data-label="কোর্স"><span className={styles.coursePill}>{e.course}</span></td>
                         <td data-label="ট্রেনিং"><TrainingCell e={e} /></td>
+                        <td data-label="পেমেন্ট"><PaymentCell e={e} /></td>
                         <td data-label="অবস্থা" onClick={(ev) => ev.stopPropagation()}>
                           <StatusMenu value={e.status} name={e.name} onChange={(st) => updateStatus([e._id], st)} />
                         </td>
@@ -712,6 +771,9 @@ export default function AdminDashboard() {
                   </button>
                 ))}
               </div>
+
+              <h3 className={styles.dSection}><Wallet size={14} /> পেমেন্ট</h3>
+              <PaymentPanel e={active} onSaved={(s) => onPaymentSaved(active._id, s)} toast={toast} />
 
               <h3 className={styles.dSection}><GraduationCap size={14} /> ট্রেনিং সময়কাল</h3>
               <div className={styles.trainBox}>
@@ -869,5 +931,21 @@ function TrainingCell({ e, wide = false }: { e: Enrollment; wide?: boolean }) {
         {wide && info.totalDays ? ` · মোট ${bn(info.totalDays)} দিন` : ""}
       </small>
     </div>
+  );
+}
+
+/* ── Payment status (paid / total + what's left) ───────────────────────── */
+function PaymentCell({ e }: { e: Enrollment }) {
+  const m = money(e);
+  if (m.state === "nofee") {
+    return m.paid ? <span className={styles.payCell}><b>{tk(m.paid)}</b><small className={styles.trainNone}>চুক্তি ঠিক হয়নি</small></span>
+      : <span className={styles.trainNone}>চুক্তি ঠিক হয়নি</span>;
+  }
+  return (
+    <span className={styles.payCell} data-state={m.state}>
+      <span className={styles.payCellTop}><b>{tk(m.paid)}</b><small>/ {tk(m.net)}</small></span>
+      <span className={styles.payBar}><span style={{ width: `${Math.round(m.progress * 100)}%` }} /></span>
+      <small className={styles.payCellState}>{m.state === "paid" ? "পরিশোধিত ✓" : `বাকি ${tk(m.due)}`}{m.discount ? ` · ছাড় ${tk(m.discount)}` : ""}</small>
+    </span>
   );
 }
