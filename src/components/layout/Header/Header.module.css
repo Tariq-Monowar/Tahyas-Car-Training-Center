@@ -157,3 +157,15 @@
   .inner:has(.adminWrap) .actions { gap: 0.25rem; }
   .inner:has(.adminWrap) .iconBtn { min-width: 42px; height: 42px; padding-inline: 0.45rem; }
 }
+
+/*
+ * Phones: the admin note is placed against the header (both edges pinned), not the button.
+ * Hung off the button it reached past the screen edge — even while hidden — which made the whole
+ * page wider than the phone: content shifted left and the bottom nav slid half off-screen.
+ */
+@media (max-width: 640px) {
+  .adminWrap { position: static; }
+  .adminTip { left: 16px; right: 16px; top: calc(100% + 8px); width: auto; max-width: 320px; margin-inline: auto; transform: none; animation: none; }
+  .adminTip[data-hide] { transform: translateY(-6px); }
+  .adminTip::before { display: none; }
+}
